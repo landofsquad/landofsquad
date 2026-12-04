@@ -56,13 +56,13 @@ body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 <pre id="msg"></pre>
 <p><a class="btn cut" id="send" target="_blank" rel="noopener">Отправить в Telegram</a></p>
 <button class="btn cut alt" id="copy" type="button">Скопировать анкету</button>
-<p class="note" id="st">Сначала вступи в группу. Кнопка откроет чат с готовой анкетой, останется нажать стрелку отправки.</p></section>
+<p class="note" id="st">Сначала вступи в группу. Нажми кнопку, выбери группу Land of Squad и отправь. Если текст не появился, вставь его: анкета копируется при нажатии.</p></section>
 <section><h2>Турниры <span class="tag">тестовый режим</span></h2>
 <div class="card cut"><h3>Тестовый кубок 5 на 5</h3><p>Пробный турнир: дата и призы пока не назначены.</p>
 <label>Название команды<input id="team" placeholder="Твоя команда"></label>
 <label>Капитан (ник)<input id="cap" placeholder="Ник капитана"></label>
 <pre id="app"></pre><p><a class="btn cut" id="sendapp" target="_blank" rel="noopener">Отправить в Telegram</a></p><button class="btn cut alt" id="copyapp" type="button">Скопировать заявку</button>
-<p class="note" id="st2">Кнопка откроет чат с готовой заявкой. Это тест, настоящей регистрации пока нет.</p></div></section>
+<p class="note" id="st2">Нажми кнопку, выбери группу Land of Squad и отправь. Это тест, настоящей регистрации пока нет.</p></div></section>
 <section><h2>Топ игроков <span class="tag">демо</span></h2>
 <p class="note">Это образец таблицы, а не настоящие игроки. Реальный топ появится по итогам турниров.</p>
 <ol class="card cut" id="top"></ol></section>
@@ -82,7 +82,8 @@ body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 <script>
 const TELEGRAM="https://t.me/landofsquad"; // ссылка вида https://t.me/название
 const $=id=>document.getElementById(id);let role="Лесник";
-function link(a,src){$(a).href=`${TELEGRAM}?text=${encodeURIComponent($(src).textContent)}`}
+function link(a,src){$(a).href=`https://t.me/share/url?url=${encodeURIComponent(location.origin+location.pathname)}&text=${encodeURIComponent($(src).textContent)}`;
+$(a).onclick=()=>{navigator.clipboard?.writeText($(src).textContent).catch(()=>{})}}
 function msg(){$("msg").textContent=`Ищу команду!\nНик: ${$("nick").value||"—"}\nРоль: ${role}\nРанг: ${$("rank").value||"—"}`;link("send","msg")}
 ["Лесник","Мид","Линия опыта","Линия золота","Роум"].forEach(r=>{const b=document.createElement("button");b.type="button";b.className="cut";b.textContent=r;b.setAttribute("aria-pressed",r==role);b.onclick=()=>{role=r;[...$("roles").children].forEach(x=>x.setAttribute("aria-pressed",x==b));msg()};$("roles").append(b)});
 $("nick").oninput=$("rank").oninput=msg;msg();
