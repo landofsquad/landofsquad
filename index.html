@@ -49,14 +49,15 @@ body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 <a class="btn cut" href="#tg">Вступить в Telegram</a>
 </div></header>
 <main class="w">
-<section><h2>Выбери свою роль</h2>
-<div class="roles" id="roles"></div>
+<section><h2>Анкета игрока</h2>
+<h3 style="margin:0 0 8px">Роль</h3><div class="roles" id="roles"></div>
 <label>Игровой ник<input id="nick" placeholder="Твой ник"></label>
-<label>Ранг<input id="rank" placeholder="Например, Эпик"></label>
+<label>Игровой ID<input id="gid" placeholder="12345678 (1234)"></label>
+<h3 style="margin:16px 0 8px">Ранг</h3><div class="roles" id="ranks"></div>
 <pre id="msg"></pre>
-<p><a class="btn cut" id="send" target="_blank" rel="noopener">Отправить в Telegram</a></p>
+<p><button class="btn cut" id="send" type="button">Отправить в Telegram</button></p>
 <button class="btn cut alt" id="copy" type="button">Скопировать анкету</button>
-<p class="note" id="st">Сначала вступи в группу. Нажми кнопку, выбери группу Land of Squad и отправь. Если текст не появился, вставь его: анкета копируется при нажатии.</p></section>
+<p class="note" id="st">Сначала вступи в группу. Анкету опубликует наш бот, а затем откроется группа. Твой ник и ID увидят все участники.</p></section>
 <section><h2>Турниры <span class="tag">тестовый режим</span></h2>
 <div class="card cut"><h3>Тестовый кубок 5 на 5</h3><p>Пробный турнир: дата и призы пока не назначены.</p>
 <label>Название команды<input id="team" placeholder="Твоя команда"></label>
@@ -80,13 +81,17 @@ body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 </main>
 <footer class="w note">Неофициальный фан-проект. Не связан с Moonton. Mobile Legends: Bang Bang принадлежит правообладателю.</footer>
 <script>
-const TELEGRAM="https://t.me/landofsquad"; // ссылка вида https://t.me/название
+const TELEGRAM="https://t.me/landofsquad";
+const BOT_URL="https://landofsquad-bot.shalnenco1990.workers.dev"; // ссылка вида https://t.me/название
 const $=id=>document.getElementById(id);let role="Лесник";
-function link(a,src){$(a).href=`https://t.me/share/url?url=${encodeURIComponent(location.origin+location.pathname)}&text=${encodeURIComponent($(src).textContent)}`;
+function link(a,src){$(a).href=`https://t.me/share/url?url=${encodeURIComponent($(src).textContent)}`;
 $(a).onclick=()=>{navigator.clipboard?.writeText($(src).textContent).catch(()=>{})}}
-function msg(){$("msg").textContent=`Ищу команду!\nНик: ${$("nick").value||"—"}\nРоль: ${role}\nРанг: ${$("rank").value||"—"}`;link("send","msg")}
-["Лесник","Мид","Линия опыта","Линия золота","Роум"].forEach(r=>{const b=document.createElement("button");b.type="button";b.className="cut";b.textContent=r;b.setAttribute("aria-pressed",r==role);b.onclick=()=>{role=r;[...$("roles").children].forEach(x=>x.setAttribute("aria-pressed",x==b));msg()};$("roles").append(b)});
-$("nick").oninput=$("rank").oninput=msg;msg();
+function msg(){$("msg").textContent=`Ищу команду!\nНик: ${$("nick").value||"—"}\nID: ${$("gid").value||"—"}\nРоль: ${role}\nРанг: ${rank}`}
+let rank="Эпик";
+function pick(box,list,cur,set){list.forEach(r=>{const b=document.createElement("button");b.type="button";b.className="cut";b.textContent=r;b.setAttribute("aria-pressed",r==cur);b.onclick=()=>{set(r);[...$(box).children].forEach(x=>x.setAttribute("aria-pressed",x==b));msg()};$(box).append(b)})}
+pick("roles",["Лесник","Мид","Линия опыта","Линия золота","Роум"],role,r=>role=r);
+pick("ranks",["Воин","Элита","Мастер","Грандмастер","Эпик","Легенда","Мифик","Мифическая честь","Мифическая слава","Мифический бессмертный"],rank,r=>rank=r);
+$("nick").oninput=$("gid").oninput=msg;msg();
 $("copy").onclick=()=>{const fail=()=>{getSelection().selectAllChildren($("msg"));$("st").textContent="Текст выделен, скопируй его вручную."};
 navigator.clipboard?navigator.clipboard.writeText($("msg").textContent).then(()=>$("st").textContent="Скопировано. Вставь в чат группы.",fail):fail()};
 function app(){$("app").textContent=`Заявка на тестовый кубок\nКоманда: ${$("team").value||"—"}\nКапитан: ${$("cap").value||"—"}`;link("sendapp","app")}
@@ -96,6 +101,16 @@ navigator.clipboard?navigator.clipboard.writeText($("app").textContent).then(()=
 // топ игроков: [ник, очки]. Заменить на настоящие результаты
 const TOP=[["Игрок А (пример)",30],["Игрок Б (пример)",20],["Игрок В (пример)",10]];
 TOP.forEach(p=>{const li=document.createElement("li");li.textContent=`${p[0]}: ${p[1]} очков`;$("top").append(li)});
+$("send").onclick=async()=>{const say=t=>$("st").textContent=t;
+const nick=$("nick").value.trim(),gid=$("gid").value.trim();
+if(!nick||nick.length>30||/(https?:|t\.me|www\.|@)/i.test(nick))return say("Впиши ник: до 30 знаков, без ссылок и @.");
+if(!/^[0-9 ()]{5,25}$/.test(gid))return say("Впиши игровой ID цифрами, например 12345678 (1234).");
+$("send").disabled=true;say("Отправляю анкету...");
+try{const r=await fetch(BOT_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nick,gid,role,rank})});
+if(r.ok){say("Анкета отправлена. Открываю группу...");location.href=TELEGRAM}
+else say(r.status==429?"Подожди минуту перед следующей отправкой.":`Не удалось отправить (код ${r.status}). Скопируй анкету и вставь в группу.`)}
+catch{say("Нет связи с сервером. Скопируй анкету и вставь в группу.")}
+$("send").disabled=false};
 if(TELEGRAM){$("tglink").href=TELEGRAM;$("tglink").hidden=false;$("tgnote").textContent=TELEGRAM}
 </script>
 
