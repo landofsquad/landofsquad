@@ -39,6 +39,7 @@ footer{padding-block:36px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 #top{padding-left:40px}#top li{padding:6px 0}
 body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+.alt{background:var(--card);color:var(--fg)}
 </style>
 </head>
 <body>
@@ -53,14 +54,15 @@ body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 <label>Игровой ник<input id="nick" placeholder="Твой ник"></label>
 <label>Ранг<input id="rank" placeholder="Например, Эпик"></label>
 <pre id="msg"></pre>
-<button class="btn cut" id="copy" type="button">Скопировать анкету</button>
-<p class="note" id="st">Вставь анкету в чат группы, чтобы найти тиммейтов.</p></section>
+<p><a class="btn cut" id="send" target="_blank" rel="noopener">Отправить в Telegram</a></p>
+<button class="btn cut alt" id="copy" type="button">Скопировать анкету</button>
+<p class="note" id="st">Сначала вступи в группу. Кнопка откроет чат с готовой анкетой, останется нажать стрелку отправки.</p></section>
 <section><h2>Турниры <span class="tag">тестовый режим</span></h2>
 <div class="card cut"><h3>Тестовый кубок 5 на 5</h3><p>Пробный турнир: дата и призы пока не назначены.</p>
 <label>Название команды<input id="team" placeholder="Твоя команда"></label>
 <label>Капитан (ник)<input id="cap" placeholder="Ник капитана"></label>
-<pre id="app"></pre><button class="btn cut" id="copyapp" type="button">Скопировать заявку</button>
-<p class="note" id="st2">Отправь заявку в наш Telegram. Это тест, настоящей регистрации пока нет.</p></div></section>
+<pre id="app"></pre><p><a class="btn cut" id="sendapp" target="_blank" rel="noopener">Отправить в Telegram</a></p><button class="btn cut alt" id="copyapp" type="button">Скопировать заявку</button>
+<p class="note" id="st2">Кнопка откроет чат с готовой заявкой. Это тест, настоящей регистрации пока нет.</p></div></section>
 <section><h2>Топ игроков <span class="tag">демо</span></h2>
 <p class="note">Это образец таблицы, а не настоящие игроки. Реальный топ появится по итогам турниров.</p>
 <ol class="card cut" id="top"></ol></section>
@@ -80,12 +82,13 @@ body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 <script>
 const TELEGRAM="https://t.me/landofsquad"; // ссылка вида https://t.me/название
 const $=id=>document.getElementById(id);let role="Лесник";
-function msg(){$("msg").textContent=`Ищу команду!\nНик: ${$("nick").value||"—"}\nРоль: ${role}\nРанг: ${$("rank").value||"—"}`}
+function link(a,src){$(a).href=`${TELEGRAM}?text=${encodeURIComponent($(src).textContent)}`}
+function msg(){$("msg").textContent=`Ищу команду!\nНик: ${$("nick").value||"—"}\nРоль: ${role}\nРанг: ${$("rank").value||"—"}`;link("send","msg")}
 ["Лесник","Мид","Линия опыта","Линия золота","Роум"].forEach(r=>{const b=document.createElement("button");b.type="button";b.className="cut";b.textContent=r;b.setAttribute("aria-pressed",r==role);b.onclick=()=>{role=r;[...$("roles").children].forEach(x=>x.setAttribute("aria-pressed",x==b));msg()};$("roles").append(b)});
 $("nick").oninput=$("rank").oninput=msg;msg();
 $("copy").onclick=()=>{const fail=()=>{getSelection().selectAllChildren($("msg"));$("st").textContent="Текст выделен, скопируй его вручную."};
 navigator.clipboard?navigator.clipboard.writeText($("msg").textContent).then(()=>$("st").textContent="Скопировано. Вставь в чат группы.",fail):fail()};
-function app(){$("app").textContent=`Заявка на тестовый кубок\nКоманда: ${$("team").value||"—"}\nКапитан: ${$("cap").value||"—"}`}
+function app(){$("app").textContent=`Заявка на тестовый кубок\nКоманда: ${$("team").value||"—"}\nКапитан: ${$("cap").value||"—"}`;link("sendapp","app")}
 $("team").oninput=$("cap").oninput=app;app();
 $("copyapp").onclick=()=>{const fail=()=>{getSelection().selectAllChildren($("app"));$("st2").textContent="Текст выделен, скопируй его вручную."};
 navigator.clipboard?navigator.clipboard.writeText($("app").textContent).then(()=>$("st2").textContent="Скопировано. Отправь в Telegram.",fail):fail()};
