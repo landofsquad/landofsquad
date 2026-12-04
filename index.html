@@ -56,20 +56,14 @@ body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 <h3 style="margin:16px 0 8px">Ранг</h3><div class="roles" id="ranks"></div>
 <pre id="msg"></pre>
 <p><button class="btn cut" id="send" type="button">Отправить в Telegram</button></p>
+<p id="st" role="status" style="color:var(--gold);font-weight:800">Сначала вступи в группу. Анкету опубликует наш бот, а затем откроется группа. Твой ник и ID увидят все участники.</p>
 <button class="btn cut alt" id="copy" type="button">Скопировать анкету</button>
-<p class="note" id="st">Сначала вступи в группу. Анкету опубликует наш бот, а затем откроется группа. Твой ник и ID увидят все участники.</p></section>
-<section><h2>Турниры <span class="tag">тестовый режим</span></h2>
-<div class="card cut"><h3>Тестовый кубок 5 на 5</h3><p>Пробный турнир: дата и призы пока не назначены.</p>
-<label>Название команды<input id="team" placeholder="Твоя команда"></label>
-<label>Капитан (ник)<input id="cap" placeholder="Ник капитана"></label>
-<pre id="app"></pre><p><a class="btn cut" id="sendapp" target="_blank" rel="noopener">Отправить в Telegram</a></p><button class="btn cut alt" id="copyapp" type="button">Скопировать заявку</button>
-<p class="note" id="st2">Нажми кнопку, выбери группу Land of Squad и отправь. Это тест, настоящей регистрации пока нет.</p></div></section>
+</section>
 <section><h2>Топ игроков <span class="tag">демо</span></h2>
-<p class="note">Это образец таблицы, а не настоящие игроки. Реальный топ появится по итогам турниров.</p>
+<p class="note">Это образец таблицы, а не настоящие игроки. Настоящий топ добавим позже.</p>
 <ol class="card cut" id="top"></ol></section>
 <section><h2>Новости</h2><p class="note">Примеры карточек. Настоящие новости добавим перед запуском.</p>
 <article class="card cut"><span class="tag">Патч</span><h3>Что изменилось в обновлении</h3><p>Короткий разбор усилений и ослаблений героев.</p></article>
-<article class="card cut"><span class="tag">Турнир</span><h3>Кубок сообщества 5 на 5</h3><p>Здесь будут дата, правила и регистрация команд.</p></article>
 <article class="card cut"><span class="tag">Событие</span><h3>Что успеть забрать на этой неделе</h3><p>Список внутриигровых событий и сроки.</p></article></section>
 <section><h2>Гайды</h2>
 <details><summary>Новичку: с чего начать</summary><p>Освой 2–3 героев одной роли и смотри на миникарту каждые несколько секунд.</p></details>
@@ -84,8 +78,6 @@ body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 const TELEGRAM="https://t.me/landofsquad";
 const BOT_URL="https://landofsquad-bot.shalnenco1990.workers.dev"; // ссылка вида https://t.me/название
 const $=id=>document.getElementById(id);let role="Лесник";
-function link(a,src){$(a).href=`https://t.me/share/url?url=${encodeURIComponent($(src).textContent)}`;
-$(a).onclick=()=>{navigator.clipboard?.writeText($(src).textContent).catch(()=>{})}}
 function msg(){$("msg").textContent=`Ищу команду!\nНик: ${$("nick").value||"—"}\nID: ${$("gid").value||"—"}\nРоль: ${role}\nРанг: ${rank}`}
 let rank="Эпик";
 function pick(box,list,cur,set){list.forEach(r=>{const b=document.createElement("button");b.type="button";b.className="cut";b.textContent=r;b.setAttribute("aria-pressed",r==cur);b.onclick=()=>{set(r);[...$(box).children].forEach(x=>x.setAttribute("aria-pressed",x==b));msg()};$(box).append(b)})}
@@ -94,10 +86,6 @@ pick("ranks",["Воин","Элита","Мастер","Грандмастер","�
 $("nick").oninput=$("gid").oninput=msg;msg();
 $("copy").onclick=()=>{const fail=()=>{getSelection().selectAllChildren($("msg"));$("st").textContent="Текст выделен, скопируй его вручную."};
 navigator.clipboard?navigator.clipboard.writeText($("msg").textContent).then(()=>$("st").textContent="Скопировано. Вставь в чат группы.",fail):fail()};
-function app(){$("app").textContent=`Заявка на тестовый кубок\nКоманда: ${$("team").value||"—"}\nКапитан: ${$("cap").value||"—"}`;link("sendapp","app")}
-$("team").oninput=$("cap").oninput=app;app();
-$("copyapp").onclick=()=>{const fail=()=>{getSelection().selectAllChildren($("app"));$("st2").textContent="Текст выделен, скопируй его вручную."};
-navigator.clipboard?navigator.clipboard.writeText($("app").textContent).then(()=>$("st2").textContent="Скопировано. Отправь в Telegram.",fail):fail()};
 // топ игроков: [ник, очки]. Заменить на настоящие результаты
 const TOP=[["Игрок А (пример)",30],["Игрок Б (пример)",20],["Игрок В (пример)",10]];
 TOP.forEach(p=>{const li=document.createElement("li");li.textContent=`${p[0]}: ${p[1]} очков`;$("top").append(li)});
