@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Land of Squad</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Exo+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* layout: arena hero, role picker that builds a squad message, news, guides. single dark look */
+:root{color-scheme:dark;--bg:#0b1030;--card:#161d4a;--fg:#eef1ff;--mute:#a9b2e0;--blue:#35c8ff;--red:#ff5470;--gold:#ffc83d;
+--d:'Russo One',system-ui,sans-serif;--t:'Exo 2',system-ui,sans-serif}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--t)}
+*{box-sizing:border-box}
+.w{max-width:720px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero{margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 48px);padding-bottom:44px;text-align:center;
+background:linear-gradient(115deg,#103b78 0%,var(--bg) 50%,#5a1740 100%);clip-path:polygon(0 0,100% 0,100% 94%,50% 100%,0 94%)}
+h1,h2,h3{font-family:var(--d);font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.6rem,13vw,5rem);line-height:1.05;text-transform:uppercase;text-shadow:3px 3px 0 var(--red),-3px -3px 0 var(--blue)}
+h2{font-size:1.5rem;margin-bottom:14px;color:var(--gold)}
+h3{font-size:1.05rem}
+.cut{clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.btn{display:inline-block;background:var(--gold);color:#241a00;border:0;font:400 1.05rem var(--d);padding:15px 26px;text-decoration:none;cursor:pointer}
+section{padding-block:30px 0}
+.roles{display:flex;flex-wrap:wrap;gap:8px}
+.roles button{font:600 1rem var(--t);padding:11px 15px;background:var(--card);color:var(--fg);border:0;cursor:pointer}
+.roles button[aria-pressed="true"]{background:var(--blue);color:#04202e}
+.card{background:var(--card);padding:18px;margin-bottom:12px}
+.card p{margin:6px 0 0;color:var(--mute)}
+.tag{color:var(--blue);font-weight:800;font-size:.85rem}
+label{display:grid;gap:4px;margin-top:12px;font-weight:600}
+input{width:100%;font:1rem var(--t);padding:12px;background:var(--card);color:var(--fg);border:1px solid #3a4590}
+pre{white-space:pre-wrap;background:var(--card);padding:14px;font:1rem var(--t);border:1px dashed var(--blue)}
+details{background:var(--card);padding:14px 18px;margin-bottom:8px}
+summary{font-weight:800;cursor:pointer}
+.note{color:var(--mute);font-size:.88rem}
+footer{padding-block:36px}
+:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#top{padding-left:40px}#top li{padding:6px 0}
+body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="hero"><div class="w">
+<h1>Land of Squad</h1>
+<p>Фан-сообщество игроков Mobile Legends: Bang Bang.<br>Найди команду, читай новости, поднимай ранг.</p>
+<a class="btn cut" href="#tg">Вступить в Telegram</a>
+</div></header>
+<main class="w">
+<section><h2>Выбери свою роль</h2>
+<div class="roles" id="roles"></div>
+<label>Игровой ник<input id="nick" placeholder="Твой ник"></label>
+<label>Ранг<input id="rank" placeholder="Например, Эпик"></label>
+<pre id="msg"></pre>
+<button class="btn cut" id="copy" type="button">Скопировать анкету</button>
+<p class="note" id="st">Вставь анкету в чат группы, чтобы найти тиммейтов.</p></section>
+<section><h2>Турниры <span class="tag">тестовый режим</span></h2>
+<div class="card cut"><h3>Тестовый кубок 5 на 5</h3><p>Пробный турнир: дата и призы пока не назначены.</p>
+<label>Название команды<input id="team" placeholder="Твоя команда"></label>
+<label>Капитан (ник)<input id="cap" placeholder="Ник капитана"></label>
+<pre id="app"></pre><button class="btn cut" id="copyapp" type="button">Скопировать заявку</button>
+<p class="note" id="st2">Отправь заявку в наш Telegram. Это тест, настоящей регистрации пока нет.</p></div></section>
+<section><h2>Топ игроков <span class="tag">демо</span></h2>
+<p class="note">Это образец таблицы, а не настоящие игроки. Реальный топ появится по итогам турниров.</p>
+<ol class="card cut" id="top"></ol></section>
+<section><h2>Новости</h2><p class="note">Примеры карточек. Настоящие новости добавим перед запуском.</p>
+<article class="card cut"><span class="tag">Патч</span><h3>Что изменилось в обновлении</h3><p>Короткий разбор усилений и ослаблений героев.</p></article>
+<article class="card cut"><span class="tag">Турнир</span><h3>Кубок сообщества 5 на 5</h3><p>Здесь будут дата, правила и регистрация команд.</p></article>
+<article class="card cut"><span class="tag">Событие</span><h3>Что успеть забрать на этой неделе</h3><p>Список внутриигровых событий и сроки.</p></article></section>
+<section><h2>Гайды</h2>
+<details><summary>Новичку: с чего начать</summary><p>Освой 2–3 героев одной роли и смотри на миникарту каждые несколько секунд.</p></details>
+<details><summary>Лесник: первые минуты</summary><p>Фарми лес, бери бафы и помогай линии, где враг далеко зашёл вперёд.</p></details>
+<details><summary>Роум: как помогать команде</summary><p>Открывай обзор, прикрывай стрелка и предупреждай о пропавших врагах.</p></details></section>
+<section id="tg"><h2>Наша группа</h2>
+<div class="card cut"><h3>Telegram-чат игроков</h3><p id="tgnote"></p><p><a class="btn cut" id="tglink" target="_blank" rel="noopener" hidden>Открыть Telegram</a></p></div>
+<p><strong>Правила:</strong> уважай игроков, без спама, без продажи и покупки аккаунтов, никому не давай пароли и коды входа.</p></section>
+</main>
+<footer class="w note">Неофициальный фан-проект. Не связан с Moonton. Mobile Legends: Bang Bang принадлежит правообладателю.</footer>
+<script>
+const TELEGRAM="https://t.me/landofsquad"; // ссылка вида https://t.me/название
+const $=id=>document.getElementById(id);let role="Лесник";
+function msg(){$("msg").textContent=`Ищу команду!\nНик: ${$("nick").value||"—"}\nРоль: ${role}\nРанг: ${$("rank").value||"—"}`}
+["Лесник","Мид","Линия опыта","Линия золота","Роум"].forEach(r=>{const b=document.createElement("button");b.type="button";b.className="cut";b.textContent=r;b.setAttribute("aria-pressed",r==role);b.onclick=()=>{role=r;[...$("roles").children].forEach(x=>x.setAttribute("aria-pressed",x==b));msg()};$("roles").append(b)});
+$("nick").oninput=$("rank").oninput=msg;msg();
+$("copy").onclick=()=>{const fail=()=>{getSelection().selectAllChildren($("msg"));$("st").textContent="Текст выделен, скопируй его вручную."};
+navigator.clipboard?navigator.clipboard.writeText($("msg").textContent).then(()=>$("st").textContent="Скопировано. Вставь в чат группы.",fail):fail()};
+function app(){$("app").textContent=`Заявка на тестовый кубок\nКоманда: ${$("team").value||"—"}\nКапитан: ${$("cap").value||"—"}`}
+$("team").oninput=$("cap").oninput=app;app();
+$("copyapp").onclick=()=>{const fail=()=>{getSelection().selectAllChildren($("app"));$("st2").textContent="Текст выделен, скопируй его вручную."};
+navigator.clipboard?navigator.clipboard.writeText($("app").textContent).then(()=>$("st2").textContent="Скопировано. Отправь в Telegram.",fail):fail()};
+// топ игроков: [ник, очки]. Заменить на настоящие результаты
+const TOP=[["Игрок А (пример)",30],["Игрок Б (пример)",20],["Игрок В (пример)",10]];
+TOP.forEach(p=>{const li=document.createElement("li");li.textContent=`${p[0]}: ${p[1]} очков`;$("top").append(li)});
+if(TELEGRAM){$("tglink").href=TELEGRAM;$("tglink").hidden=false;$("tgnote").textContent=TELEGRAM}
+</script>
+
+</body>
+</html>
