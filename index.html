@@ -53,18 +53,22 @@ body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 <h3 style="margin:0 0 8px">Роль</h3><div class="roles" id="roles"></div>
 <label>Игровой ник<input id="nick" placeholder="Твой ник"></label>
 <label>Игровой ID<input id="gid" placeholder="12345678 (1234)"></label>
+<label>Твой Telegram (по желанию)<input id="tgu" placeholder="@username" autocapitalize="off"></label>
 <h3 style="margin:16px 0 8px">Ранг</h3><div class="roles" id="ranks"></div>
 <pre id="msg"></pre>
 <p><button class="btn cut" id="send" type="button">Отправить в Telegram</button></p>
-<p id="st" role="status" style="color:var(--gold);font-weight:800">Сначала вступи в группу. Анкету опубликует наш бот, а затем откроется группа. Твой ник и ID увидят все участники.</p>
+<p id="st" role="status" style="color:var(--gold);font-weight:800">Сначала вступи в группу. Анкету опубликует наш бот, а затем откроется группа. Твои данные из анкеты увидят все участники.</p>
 <button class="btn cut alt" id="copy" type="button">Скопировать анкету</button>
 </section>
-<section><h2>Топ игроков <span class="tag">демо</span></h2>
-<p class="note">Это образец таблицы, а не настоящие игроки. Настоящий топ добавим позже.</p>
-<ol class="card cut" id="top"></ol></section>
-<section><h2>Новости</h2><p class="note">Примеры карточек. Настоящие новости добавим перед запуском.</p>
-<article class="card cut"><span class="tag">Патч</span><h3>Что изменилось в обновлении</h3><p>Короткий разбор усилений и ослаблений героев.</p></article>
-<article class="card cut"><span class="tag">Событие</span><h3>Что успеть забрать на этой неделе</h3><p>Список внутриигровых событий и сроки.</p></article></section>
+<section><h2>Топ игроков</h2>
+<p class="note" id="topnote">Топ скоро появится.</p>
+<ol class="card cut" id="top" hidden></ol></section>
+<section><h2>Новости</h2>
+<p class="note">Обновлено 5 декабря 2026.</p>
+<article class="card cut"><span class="tag">Событие</span><h3>Friend Fest и «Аватар: Легенда об Аанге»</h3><p>Коллаборация стартовала 4 декабря. Заявлены образы Aang для Zilong и Katara для Kadita. Условия получения смотри в игре.</p><p><a style="color:var(--blue)" href="https://gamingonphone.com/news/mobile-legends-bang-bang-december-2026-leaks-upcoming-new-skins-events-and-more/" target="_blank" rel="noopener">Источник: GamingonPhone</a></p></article>
+<article class="card cut"><span class="tag">Слухи</span><h3>Новые образы декабря</h3><p>По утечкам, ждём Starlight-образ Suyou и коллекционный образ Lylia. Точных дат в источнике нет.</p><p><a style="color:var(--blue)" href="https://gamingonphone.com/news/mobile-legends-bang-bang-december-2026-leaks-upcoming-new-skins-events-and-more/" target="_blank" rel="noopener">Источник: GamingonPhone</a></p></article>
+<article class="card cut"><span class="tag">Киберспорт</span><h3>M8 пройдёт в Турции</h3><p>Чемпионат мира M8 запланирован на январь 2027 года.</p><p><a style="color:var(--blue)" href="https://www.gmanetwork.com/news/sports/othersports/974093/m8-world-championship-to-be-hosted-by-turkey-as-mlbb-unveils-roadmap/story/" target="_blank" rel="noopener">Источник: GMA News</a></p></article>
+</section>
 <section><h2>Гайды</h2>
 <details><summary>Новичку: с чего начать</summary><p>Освой 2–3 героев одной роли и смотри на миникарту каждые несколько секунд.</p></details>
 <details><summary>Лесник: первые минуты</summary><p>Фарми лес, бери бафы и помогай линии, где враг далеко зашёл вперёд.</p></details>
@@ -78,23 +82,26 @@ body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 const TELEGRAM="https://t.me/landofsquad";
 const BOT_URL="https://landofsquad-bot.shalnenco1990.workers.dev"; // ссылка вида https://t.me/название
 const $=id=>document.getElementById(id);let role="Лесник";
-function msg(){$("msg").textContent=`Ищу команду!\nНик: ${$("nick").value||"—"}\nID: ${$("gid").value||"—"}\nРоль: ${role}\nРанг: ${rank}`}
+function msg(){$("msg").textContent=`Ищу команду!\nНик: ${$("nick").value||"—"}\nID: ${$("gid").value||"—"}\nРоль: ${role}\nРанг: ${rank}${tgu()?"\nTelegram: @"+tgu():""}`}
+function tgu(){return $("tgu").value.trim().replace(/^@/,"")}
 let rank="Эпик";
 function pick(box,list,cur,set){list.forEach(r=>{const b=document.createElement("button");b.type="button";b.className="cut";b.textContent=r;b.setAttribute("aria-pressed",r==cur);b.onclick=()=>{set(r);[...$(box).children].forEach(x=>x.setAttribute("aria-pressed",x==b));msg()};$(box).append(b)})}
 pick("roles",["Лесник","Мид","Линия опыта","Линия золота","Роум"],role,r=>role=r);
 pick("ranks",["Воин","Элита","Мастер","Грандмастер","Эпик","Легенда","Мифик","Мифическая честь","Мифическая слава","Мифический бессмертный"],rank,r=>rank=r);
-$("nick").oninput=$("gid").oninput=msg;msg();
+$("nick").oninput=$("gid").oninput=$("tgu").oninput=msg;msg();
 $("copy").onclick=()=>{const fail=()=>{getSelection().selectAllChildren($("msg"));$("st").textContent="Текст выделен, скопируй его вручную."};
 navigator.clipboard?navigator.clipboard.writeText($("msg").textContent).then(()=>$("st").textContent="Скопировано. Вставь в чат группы.",fail):fail()};
-// топ игроков: [ник, очки]. Заменить на настоящие результаты
-const TOP=[["Игрок А (пример)",30],["Игрок Б (пример)",20],["Игрок В (пример)",10]];
-TOP.forEach(p=>{const li=document.createElement("li");li.textContent=`${p[0]}: ${p[1]} очков`;$("top").append(li)});
+// топ игроков: [ник, очки]. Добавлять только настоящие результаты
+const TOP=[];
+TOP.sort((a,b)=>b[1]-a[1]).forEach(p=>{const li=document.createElement("li");li.textContent=`${p[0]}: ${p[1]} очков`;$("top").append(li)});
+if(TOP.length){$("top").hidden=false;$("topnote").hidden=true}
 $("send").onclick=async()=>{const say=t=>$("st").textContent=t;
 const nick=$("nick").value.trim(),gid=$("gid").value.trim();
 if(!nick||nick.length>30||/(https?:|t\.me|www\.|@)/i.test(nick))return say("Впиши ник: до 30 знаков, без ссылок и @.");
 if(!/^[0-9 ()]{5,25}$/.test(gid))return say("Впиши игровой ID цифрами, например 12345678 (1234).");
+if(tgu()&&!/^[A-Za-z0-9_]{4,32}$/.test(tgu()))return say("Проверь Telegram: только латиница, цифры и _, например @username.");
 $("send").disabled=true;say("Отправляю анкету...");
-try{const r=await fetch(BOT_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nick,gid,role,rank})});
+try{const r=await fetch(BOT_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nick,gid,role,rank,tg:tgu()})});
 if(r.ok){say("Анкета отправлена. Открываю группу...");location.href=TELEGRAM}
 else say(r.status==429?"Подожди минуту перед следующей отправкой.":`Не удалось отправить (код ${r.status}). Скопируй анкету и вставь в группу.`)}
 catch{say("Нет связи с сервером. Скопируй анкету и вставь в группу.")}
