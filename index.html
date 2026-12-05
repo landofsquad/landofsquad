@@ -1,93 +1,154 @@
-const ROLES = ["Лесник","Мид","Линия опыта","Линия золота","Роум"];
-const RANKS = ["Воин","Элита","Мастер","Грандмастер","Эпик","Легенда","Мифик","Мифическая честь","Мифическая слава","Мифический бессмертный"];
-const last = new Map(); // простая защита от частой отправки
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Land of Squad</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Exo+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* layout: arena hero, role picker that builds a squad message, news, guides. single dark look */
+:root{color-scheme:dark;--bg:#0b1030;--card:#161d4a;--fg:#eef1ff;--mute:#a9b2e0;--blue:#35c8ff;--red:#ff5470;--gold:#ffc83d;
+--d:'Russo One',system-ui,sans-serif;--t:'Exo 2',system-ui,sans-serif}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--t)}
+*{box-sizing:border-box}
+.w{max-width:720px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero{margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 48px);padding-bottom:44px;text-align:center;
+background:linear-gradient(115deg,#103b78 0%,var(--bg) 50%,#5a1740 100%);clip-path:polygon(0 0,100% 0,100% 94%,50% 100%,0 94%)}
+h1,h2,h3{font-family:var(--d);font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.6rem,13vw,5rem);line-height:1.05;text-transform:uppercase;text-shadow:3px 3px 0 var(--red),-3px -3px 0 var(--blue)}
+h2{font-size:1.5rem;margin-bottom:14px;color:var(--gold)}
+h3{font-size:1.05rem}
+.cut{clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.btn{display:inline-block;background:var(--gold);color:#241a00;border:0;font:400 1.05rem var(--d);padding:15px 26px;text-decoration:none;cursor:pointer}
+section{padding-block:30px 0}
+.roles{display:flex;flex-wrap:wrap;gap:8px}
+.roles button{font:600 1rem var(--t);padding:11px 15px;background:var(--card);color:var(--fg);border:0;cursor:pointer}
+.roles button[aria-pressed="true"]{background:var(--blue);color:#04202e}
+.card{background:var(--card);padding:18px;margin-bottom:12px}
+.card p{margin:6px 0 0;color:var(--mute)}
+.tag{color:var(--blue);font-weight:800;font-size:.85rem}
+label{display:grid;gap:4px;margin-top:12px;font-weight:600}
+input{width:100%;font:1rem var(--t);padding:12px;background:var(--card);color:var(--fg);border:1px solid #3a4590}
+pre{white-space:pre-wrap;background:var(--card);padding:14px;font:1rem var(--t);border:1px dashed var(--blue)}
+details{background:var(--card);padding:14px 18px;margin-bottom:8px}
+summary{font-weight:800;cursor:pointer}
+.note{color:var(--mute);font-size:.88rem}
+footer{padding-block:36px}
+:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#top{padding-left:40px}#top li{padding:6px 0}
+body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+.alt{background:var(--card);color:var(--fg)}
+details ul{padding-left:18px;margin:10px 0 0}details li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<header class="hero"><div class="w">
+<h1>Land of Squad</h1>
+<p>Фан-сообщество игроков Mobile Legends: Bang Bang.<br>Найди команду, читай новости, поднимай ранг.</p>
+<a class="btn cut" href="#tg">Вступить в Telegram</a>
+</div></header>
+<main class="w">
+<section><h2>Профиль</h2>
+<p class="note">Войди, чтобы анкета заполнялась сама. Мы не получаем твой пароль и не просим телефон.</p>
+<button class="btn cut" id="login" type="button">Войти через Telegram</button>
+<div id="me" hidden><p id="hello"></p><p class="note">Заполни анкету ниже и сохрани её.</p><button class="btn cut" id="save" type="button">Сохранить профиль</button> <button class="btn cut alt" id="del" type="button">Удалить профиль</button></div>
+<p id="pst" role="status" style="color:var(--gold);font-weight:800"></p>
+<details><summary>Какие данные мы храним</summary><p>Только после нажатия «Сохранить профиль»: номер аккаунта от Telegram, игровой ник, игровой ID, роль, ранг и @username, если ты его указал. Данные лежат в сервисе Cloudflare и нужны для заполнения анкеты. Кнопка «Удалить профиль» стирает запись.</p></details></section>
+<section><h2>Анкета игрока</h2>
+<h3 style="margin:0 0 8px">Роль</h3><div class="roles" id="roles"></div>
+<label>Игровой ник<input id="nick" placeholder="Твой ник"></label>
+<label>Игровой ID<input id="gid" placeholder="12345678 (1234)"></label>
+<label>Твой Telegram (по желанию)<input id="tgu" placeholder="@username" autocapitalize="off"></label>
+<h3 style="margin:16px 0 8px">Ранг</h3><div class="roles" id="ranks"></div>
+<pre id="msg"></pre>
+<p><button class="btn cut" id="send" type="button">Отправить в Telegram</button></p>
+<p id="st" role="status" style="color:var(--gold);font-weight:800">Сначала вступи в группу. Анкету опубликует наш бот, а затем откроется группа. Твои данные из анкеты увидят все участники.</p>
+<button class="btn cut alt" id="copy" type="button">Скопировать анкету</button>
+</section>
+<section><h2>Топ игроков</h2>
+<p class="note" id="topnote">Топ скоро появится.</p>
+<ol class="card cut" id="top" hidden></ol></section>
+<section><h2>Новости</h2>
+<p class="note">Обновлено 5 декабря 2026.</p>
+<article class="card cut"><span class="tag">Событие</span><h3>Friend Fest и «Аватар: Легенда об Аанге»</h3><p>Коллаборация стартовала 4 декабря. Заявлены образы Aang для Zilong и Katara для Kadita. Условия получения смотри в игре.</p><p><a style="color:var(--blue)" href="https://gamingonphone.com/news/mobile-legends-bang-bang-december-2026-leaks-upcoming-new-skins-events-and-more/" target="_blank" rel="noopener">Источник: GamingonPhone</a></p></article>
+<article class="card cut"><span class="tag">Слухи</span><h3>Новые образы декабря</h3><p>По утечкам, ждём Starlight-образ Suyou и коллекционный образ Lylia. Точных дат в источнике нет.</p><p><a style="color:var(--blue)" href="https://gamingonphone.com/news/mobile-legends-bang-bang-december-2026-leaks-upcoming-new-skins-events-and-more/" target="_blank" rel="noopener">Источник: GamingonPhone</a></p></article>
+<article class="card cut"><span class="tag">Киберспорт</span><h3>M8 пройдёт в Турции</h3><p>Чемпионат мира M8 запланирован на январь 2027 года.</p><p><a style="color:var(--blue)" href="https://www.gmanetwork.com/news/sports/othersports/974093/m8-world-championship-to-be-hosted-by-turkey-as-mlbb-unveils-roadmap/story/" target="_blank" rel="noopener">Источник: GMA News</a></p></article>
+</section>
+<section><h2>Баланс: патч 2.2.23</h2>
+<p class="note">Оригинальный сервер, 11 ноября 2026.</p>
+<details open><summary>Усиления героев ▲</summary><ul><li><b>Xavier:</b> урон Mystic Field вырос примерно вдвое, Mystic Barrier больше не бьёт напрямую, 1 и 2 навыки отзывчивее</li><li><b>Lunox:</b> новые бонусы пассивки; базовый урон ульты ниже, но он сильнее растёт</li><li><b>Freya:</b> лечится за счёт Sacred Orb; лечение от базовых атак в ульте убрано, перезарядка ульты дольше</li><li><b>Aldous:</b> 2 навык: перезарядка 8 секунд и больше снижения урона</li><li><b>Kaja:</b> дольше держится Soaring и лучше повороты, ульта чуть медленнее</li><li><b>Melissa:</b> частично вернули передачу урона у Muddle</li></ul></details>
+<details><summary>Ослабления героев ▼</summary><ul><li><b>Gloo:</b> короче обездвиживание 1 навыка, меньше урон взрыва и передача урона в ульте</li><li><b>Masha:</b> меньше урон от Wound и восстановление; зато быстрее чистит волны, 2 навык замедляет</li><li><b>Atlas:</b> короче Frigid Breath и реже заморозка, но больше защиты</li></ul></details>
+<details><summary>Изменения героев ◆</summary><ul><li><b>Popol и Kupa:</b> переработка: Popol может ездить на Kupa</li><li><b>Lukas:</b> больше здоровья и защиты, изменён рост урона Pulverize</li><li><b>Karrie:</b> 1 навык слабее, ульта сильнее, рывок 2 навыка следует за врагом</li><li><b>Kagura:</b> понятнее индикатор зонтика</li><li><b>Uranus:</b> урон по области от базовой атаки стал магическим</li></ul></details>
+<details><summary>Предметы, талант и заклинание</summary><ul><li><b>Antique Cuirass:</b> усилен</li><li><b>Chastise Pauldron:</b> ослаблен</li><li><b>Sprint:</b> перезарядка 75 секунд вместо 100</li><li><b>Concussive Blast:</b> больше бонус здоровья, на 50% меньше урона по миньонам</li></ul></details>
+<p class="note"><a style="color:var(--blue)" href="https://timesaver.gg/blog/mlbb-patch-notes" target="_blank" rel="noopener">Источник: timesaver.gg</a></p></section>
+<section><h2>Гайды</h2>
+<details><summary>Новичку: с чего начать</summary><p>Освой 2–3 героев одной роли и смотри на миникарту каждые несколько секунд.</p></details>
+<details><summary>Лесник: первые минуты</summary><p>Фарми лес, бери бафы и помогай линии, где враг далеко зашёл вперёд.</p></details>
+<details><summary>Роум: как помогать команде</summary><p>Открывай обзор, прикрывай стрелка и предупреждай о пропавших врагах.</p></details></section>
+<section id="tg"><h2>Наша группа</h2>
+<div class="card cut"><h3>Telegram-чат игроков</h3><p id="tgnote"></p><p><a class="btn cut" id="tglink" target="_blank" rel="noopener" hidden>Открыть Telegram</a></p></div>
+<p><strong>Правила:</strong> уважай игроков, без спама, без продажи и покупки аккаунтов, никому не давай пароли и коды входа.</p></section>
+</main>
+<footer class="w note">Неофициальный фан-проект. Не связан с Moonton. Mobile Legends: Bang Bang принадлежит правообладателю.</footer>
+<script>
+const TELEGRAM="https://t.me/landofsquad";
+const BOT_URL="https://landofsquad-bot.landofsquad.workers.dev";
+const $=id=>document.getElementById(id);let role="Лесник";
+function msg(){$("msg").textContent=`Ищу команду!\nНик: ${$("nick").value||"—"}\nID: ${$("gid").value||"—"}\nРоль: ${role}\nРанг: ${rank}${tgu()?"\nTelegram: @"+tgu():""}`}
+function tgu(){return $("tgu").value.trim().replace(/^@/,"")}
+let rank="Эпик";
+function pick(box,list,cur,set){list.forEach(r=>{const b=document.createElement("button");b.type="button";b.className="cut";b.textContent=r;b.setAttribute("aria-pressed",r==cur);b.onclick=()=>{set(r);[...$(box).children].forEach(x=>x.setAttribute("aria-pressed",x==b));msg()};$(box).append(b)})}
+pick("roles",["Лесник","Мид","Линия опыта","Линия золота","Роум"],role,r=>role=r);
+pick("ranks",["Воин","Элита","Мастер","Грандмастер","Эпик","Легенда","Мифик","Мифическая честь","Мифическая слава","Мифический бессмертный"],rank,r=>rank=r);
+$("nick").oninput=$("gid").oninput=$("tgu").oninput=msg;msg();
+$("copy").onclick=()=>{const fail=()=>{getSelection().selectAllChildren($("msg"));$("st").textContent="Текст выделен, скопируй его вручную."};
+navigator.clipboard?navigator.clipboard.writeText($("msg").textContent).then(()=>$("st").textContent="Скопировано. Вставь в чат группы.",fail):fail()};
+// топ игроков читается из файла top.txt: одна строка = "ник - очки"
+fetch("top.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
+t.split("\n").map(l=>l.match(/^\s*(.+?)\s+[-–—]\s+(\d+)\s*$/)).filter(Boolean).map(m=>[m[1],+m[2]]).sort((a,b)=>b[1]-a[1]).slice(0,10)
+.forEach(p=>{const li=document.createElement("li");li.textContent=`${p[0]}: ${p[1]} очков`;$("top").append(li)});
+if($("top").children.length){$("top").hidden=false;$("topnote").hidden=true}}).catch(()=>{});
+$("send").onclick=async()=>{const say=t=>$("st").textContent=t;
+const nick=$("nick").value.trim(),gid=$("gid").value.trim();
+if(!nick||nick.length>30||/(https?:|t\.me|www\.|@)/i.test(nick))return say("Впиши ник: до 30 знаков, без ссылок и @.");
+if(!/^[0-9 ()]{5,25}$/.test(gid))return say("Впиши игровой ID цифрами, например 12345678 (1234).");
+if(tgu()&&!/^[A-Za-z0-9_]{4,32}$/.test(tgu()))return say("Проверь Telegram: только латиница, цифры и _, например @username.");
+$("send").disabled=true;say("Отправляю анкету...");
+try{const r=await fetch(BOT_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nick,gid,role,rank,tg:tgu()})});
+if(r.ok){say("Анкета отправлена. Открываю группу...");location.href=TELEGRAM}
+else say(r.status==429?"Подожди минуту перед следующей отправкой.":`Не удалось отправить (код ${r.status}). Скопируй анкету и вставь в группу.`)}
+catch{say("Нет связи с сервером. Скопируй анкету и вставь в группу.")}
+$("send").disabled=false};
+// вход и профиль
+let token="",delAsk=false;
+const psay=t=>$("pst").textContent=t;
+const api=body=>fetch(BOT_URL+"/profile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token,...body})});
+function press(box,v){[...$(box).children].find(b=>b.textContent==v)?.click()}
+const REDIRECT=location.origin+location.pathname;
+const b64u=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const rnd=()=>b64u(crypto.getRandomValues(new Uint8Array(32)));
+$("login").onclick=async()=>{const state=rnd(),verifier=rnd();
+try{localStorage.setItem("tglogin",JSON.stringify({state,verifier}))}catch{return psay("Браузер запрещает хранение данных. Выключи режим инкогнито.")}
+const challenge=b64u(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
+location.href="https://oauth.telegram.org/auth?"+new URLSearchParams({client_id:"9262227841",redirect_uri:REDIRECT,response_type:"code",scope:"openid profile",state,code_challenge:challenge,code_challenge_method:"S256"})};
+async function loadProfile(){const r=await api({action:"get"});if(!r.ok)return psay(`Не получилось загрузить профиль (код ${r.status}).`);
+const p=await r.json();$("login").hidden=true;$("me").hidden=false;$("hello").textContent="Привет, "+(p?.nick||"игрок")+"!";
+if(p){$("nick").value=p.nick;$("gid").value=p.gid;$("tgu").value=p.tg?"@"+p.tg:"";press("roles",p.role);press("ranks",p.rank);msg();psay("Анкета заполнена из профиля.")}else psay("Профиля пока нет.")}
+(async()=>{const q=new URLSearchParams(location.search);if(!q.has("code")&&!q.has("error"))return;
+let saved;try{saved=JSON.parse(localStorage.getItem("tglogin"));localStorage.removeItem("tglogin")}catch{}
+history.replaceState(null,"",REDIRECT);$("me").scrollIntoView();$("pst").scrollIntoView({block:"center"});
+if(q.has("error")||!saved||saved.state!==q.get("state"))return psay("Вход не выполнен. Нажми кнопку ещё раз в этом же браузере.");
+psay("Выполняю вход...");
+try{const r=await fetch(BOT_URL+"/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:q.get("code"),verifier:saved.verifier,redirect_uri:REDIRECT})});
+if(!r.ok)return psay(`Не получилось войти (код ${r.status}).`);token=await r.text();await loadProfile()}catch{psay("Нет связи с сервером.")}})();
+$("save").onclick=async()=>{try{const r=await api({action:"save",profile:{nick:$("nick").value,gid:$("gid").value,role,rank,tg:tgu()}});
+psay(r.ok?"Профиль сохранён.":r.status==400?"Проверь ник, ID и Telegram в анкете.":r.status==401?"Вход устарел, обнови страницу и войди снова.":`Ошибка (код ${r.status}).`)}catch{psay("Нет связи с сервером.")}};
+$("del").onclick=async()=>{if(!delAsk){delAsk=true;return psay("Нажми «Удалить профиль» ещё раз для подтверждения.")}delAsk=false;
+try{const r=await api({action:"delete"});psay(r.ok?"Профиль удалён.":`Ошибка (код ${r.status}).`)}catch{psay("Нет связи с сервером.")}};
+if(TELEGRAM){$("tglink").href=TELEGRAM;$("tglink").hidden=false;$("tgnote").textContent=TELEGRAM}
+</script>
 
-const clean = v => String(v ?? "").replace(/[\r\n]+/g, " ").trim();
-
-// проверка анкеты: возвращает чистые данные или null
-function form(d) {
-  const nick = clean(d?.nick), gid = clean(d?.gid), tg = clean(d?.tg).replace(/^@/, "");
-  if ((tg && !/^[A-Za-z0-9_]{4,32}$/.test(tg)) || !nick || nick.length > 30 || /(https?:|t\.me|www\.|@)/i.test(nick) ||
-      !/^[0-9 ()]{5,25}$/.test(gid) || !ROLES.includes(d.role) || !RANKS.includes(d.rank)) return null;
-  return { nick, gid, role: d.role, rank: d.rank, tg };
-}
-
-// проверка входа через Telegram: подпись, издатель, получатель, срок
-const b64 = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
-const json = s => JSON.parse(new TextDecoder().decode(b64(s)));
-async function verify(token, clientId) {
-  try {
-    const [h, p, sig] = String(token).split(".");
-    const head = json(h), c = json(p);
-    if (head.alg !== "RS256") return null;
-    const { keys } = await (await fetch("https://oauth.telegram.org/.well-known/jwks.json")).json();
-    const jwk = keys.find(k => k.kid === head.kid);
-    if (!jwk) return null;
-    const alg = { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" };
-    const key = await crypto.subtle.importKey("jwk", jwk, alg, false, ["verify"]);
-    const ok = await crypto.subtle.verify(alg.name, key, b64(sig), new TextEncoder().encode(`${h}.${p}`));
-    const good = ok && c.iss === "https://oauth.telegram.org" && String(c.aud) === clientId && c.exp * 1000 > Date.now() && c.sub;
-    return good ? c : null;
-  } catch { return null; }
-}
-
-export default {
-  async fetch(req, env) {
-    const cors = {
-      "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN,
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type"
-    };
-    const reply = (status, text) => new Response(text, { status, headers: cors });
-    if (req.method === "OPTIONS") return new Response(null, { headers: cors });
-    if (req.method !== "POST" || req.headers.get("Origin") !== env.ALLOWED_ORIGIN) return reply(403, "forbidden");
-
-    let d;
-    try { d = await req.json(); } catch { return reply(400, "bad data"); }
-    if (!d) return reply(400, "bad data");
-
-    if (new URL(req.url).pathname === "/login") {
-      const back = String(d.redirect_uri || "");
-      if (!back.startsWith(env.ALLOWED_ORIGIN + "/") || !d.code || !d.verifier) return reply(400, "bad data");
-      if (!env.TG_CLIENT_SECRET) return reply(503, "no secret");
-      const r = await fetch("https://oauth.telegram.org/token", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded", Authorization: "Basic " + btoa(`${env.TG_CLIENT_ID}:${env.TG_CLIENT_SECRET.trim()}`) },
-        body: new URLSearchParams({ grant_type: "authorization_code", code: String(d.code), redirect_uri: back, client_id: env.TG_CLIENT_ID, code_verifier: String(d.verifier) })
-      });
-      const t = r.ok ? await r.json() : null;
-      if (!t?.id_token || !(await verify(t.id_token, env.TG_CLIENT_ID))) return reply(401, "login");
-      return reply(200, t.id_token);
-    }
-
-    if (new URL(req.url).pathname === "/profile") {
-      const user = await verify(d.token, env.TG_CLIENT_ID);
-      if (!user) return reply(401, "login");
-      if (!env.USERS) return reply(503, "no database");
-      const id = "u:" + user.sub;
-      if (d.action === "get") return reply(200, (await env.USERS.get(id)) || "null");
-      if (d.action === "delete") { await env.USERS.delete(id); return reply(200, "ok"); }
-      const f = d.action === "save" && form(d.profile);
-      if (!f) return reply(400, "bad data");
-      await env.USERS.put(id, JSON.stringify(f));
-      return reply(200, "ok");
-    }
-
-    const f = form(d);
-    if (!f) return reply(400, "bad data");
-    const { nick, gid, tg } = f;
-
-    const ip = req.headers.get("CF-Connecting-IP") || "?";
-    if (Date.now() - (last.get(ip) || 0) < 60000) return reply(429, "wait");
-    last.set(ip, Date.now());
-
-    const text = `Ищу команду!\nНик: ${nick}\nID: ${gid}\nРоль: ${d.role}\nРанг: ${d.rank}` + (tg ? `\nTelegram: @${tg}` : "");
-    const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: env.CHAT_ID, text, link_preview_options: { is_disabled: true } })
-    });
-    if (!r.ok) { last.delete(ip); return reply(502, "telegram error"); }
-    return reply(200, "ok");
-  }
-};
+</body>
+</html>
