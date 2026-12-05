@@ -3,112 +3,170 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://landofsquad-bot.landofsquad.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#090B19">
 <title>Land of Squad</title>
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Exo+2:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-/* layout: arena hero, role picker that builds a squad message, news, guides. single dark look */
-:root{color-scheme:dark;--bg:#0b1030;--card:#161d4a;--fg:#eef1ff;--mute:#a9b2e0;--blue:#35c8ff;--red:#ff5470;--gold:#ffc83d;
---d:'Russo One',system-ui,sans-serif;--t:'Exo 2',system-ui,sans-serif}
-html{scroll-behavior:smooth;scroll-padding-top:16px}
-body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--t)}
-*{box-sizing:border-box}
-.w{max-width:720px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.hero{margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 48px);padding-bottom:44px;text-align:center;
-background:linear-gradient(115deg,#103b78 0%,var(--bg) 50%,#5a1740 100%);clip-path:polygon(0 0,100% 0,100% 94%,50% 100%,0 94%)}
-h1,h2,h3{font-family:var(--d);font-weight:400;margin:0;text-wrap:balance}
-h1{font-size:clamp(2.6rem,13vw,5rem);line-height:1.05;text-transform:uppercase;text-shadow:3px 3px 0 var(--red),-3px -3px 0 var(--blue)}
-h2{font-size:1.5rem;margin-bottom:14px;color:var(--gold)}
-h3{font-size:1.05rem}
-.cut{clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
-.btn{display:inline-block;background:var(--gold);color:#241a00;border:0;font:400 1.05rem var(--d);padding:15px 26px;text-decoration:none;cursor:pointer}
-section{padding-block:30px 0}
-.roles{display:flex;flex-wrap:wrap;gap:8px}
-.roles button{font:600 1rem var(--t);padding:11px 15px;background:var(--card);color:var(--fg);border:0;cursor:pointer}
-.roles button[aria-pressed="true"]{background:var(--blue);color:#04202e}
-.card{background:var(--card);padding:18px;margin-bottom:12px}
-.card p{margin:6px 0 0;color:var(--mute)}
-.tag{color:var(--blue);font-weight:800;font-size:.85rem}
-label{display:grid;gap:4px;margin-top:12px;font-weight:600}
-input{width:100%;font:1rem var(--t);padding:12px;background:var(--card);color:var(--fg);border:1px solid #3a4590}
-pre{white-space:pre-wrap;background:var(--card);padding:14px;font:1rem var(--t);border:1px dashed var(--blue)}
-details{background:var(--card);padding:14px 18px;margin-bottom:8px}
-summary{font-weight:800;cursor:pointer}
+:root{color-scheme:dark;--bg:#090B19;--bg2:#11152A;--card:#191E38;--gold:#D9B66D;--blue:#55CFFF;--violet:#7655C8;--fg:#F5F2FF;--mute:#A5A8C0;
+--line:rgba(217,182,109,.28);--d:'Cormorant SC',Georgia,serif;--t:'Manrope',system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--t);padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+a{color:var(--blue)}
+.w{width:100%;max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--d);font-weight:700;margin:0;line-height:1.15;text-wrap:balance}
+h2{font-size:clamp(1.9rem,7vw,2.6rem);color:var(--gold)}
+h3{font-size:1.35rem}
+.lead{color:var(--mute);margin:6px 0 20px;max-width:60ch}
+section{padding-top:56px}
+.panel{background:linear-gradient(160deg,rgba(25,30,56,.92),rgba(17,21,42,.92));border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 22px;border-radius:12px;border:1px solid var(--gold);
+background:linear-gradient(180deg,#f0d79a,var(--gold));color:#1d1503;font:800 1rem var(--t);text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .2s}
+.btn:hover{box-shadow:0 0 22px rgba(217,182,109,.45)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.6}
+.alt{background:rgba(118,85,200,.16);color:var(--fg);border-color:rgba(85,207,255,.45)}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row .btn{flex:1 1 200px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(9,11,25,.94);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+.top .w{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px}
+.logo{display:flex;align-items:center;gap:10px;font:700 1.2rem var(--d);color:var(--fg);text-decoration:none;white-space:nowrap}
+.logo svg{width:30px;height:30px}
+.top nav{display:none;gap:16px}.top nav a{color:var(--mute);text-decoration:none;font-size:.9rem;font-weight:600}.top nav a.on,.top nav a:hover{color:var(--gold)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(17,21,42,.97);border-top:1px solid var(--line);
+padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+.tabs a,.tabs button{display:grid;justify-items:center;gap:2px;min-height:52px;padding:4px 0;border:0;background:none;color:var(--mute);font:600 .72rem var(--t);text-decoration:none;cursor:pointer}
+.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.tabs .on{color:var(--gold)}
+.sheet{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:26;display:grid;grid-template-columns:1fr 1fr;gap:8px;box-shadow:0 12px 40px #000a;background:var(--bg2)}
+.sheet a{padding:13px;border-radius:10px;background:var(--card);color:var(--fg);text-decoration:none;font-weight:600}
+.hero{position:relative;overflow:hidden;text-align:center;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 50% 20%,#2a2260,#11152A 55%,#090B19)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 130px,rgba(9,11,25,.82) 270px,var(--bg));pointer-events:none}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .w{position:relative;z-index:1;padding-top:230px;padding-bottom:40px}
+h1{font-size:clamp(2.7rem,13.5vw,6.2rem);background:linear-gradient(180deg,#fff6dc 25%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(118,85,200,.8))}
+.motto{font:700 clamp(1.25rem,5vw,1.7rem) var(--d);color:var(--blue);margin:8px 0;text-wrap:balance}
+.hero p.d{color:#d3d1e4;max-width:52ch;margin:0 auto 22px}
+.hero .row{max-width:480px;margin:0 auto}
+.glow{animation:glow 5s ease-in-out infinite}@keyframes glow{50%{opacity:.55}}
+.cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+label{display:grid;gap:6px;margin-bottom:14px;font-weight:600;font-size:.95rem}
+input{width:100%;min-height:52px;padding:12px 14px;font:1rem var(--t);color:var(--fg);background:var(--bg);border:1px solid #3a416b;border-radius:12px}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(85,207,255,.2);outline:0}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 18px}
+.pick button{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 12px;text-align:left;font:600 .92rem/1.25 var(--t);color:var(--fg);background:var(--bg);border:1px solid #333a63;border-radius:12px;cursor:pointer;transition:border-color .2s,background .2s,transform .15s}
+.pick button:hover{border-color:var(--blue);transform:translateY(-2px)}
+.pick button[aria-pressed="true"]{border-color:var(--gold);background:linear-gradient(135deg,rgba(118,85,200,.55),rgba(85,207,255,.18));box-shadow:0 0 18px rgba(217,182,109,.35);animation:chosen .35s}
+@keyframes chosen{50%{transform:scale(1.04)}}
+.pick svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--gold);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#ranks button::before{content:"";flex:none;width:14px;height:14px;transform:rotate(45deg);background:hsl(var(--h) 75% 65%);box-shadow:0 0 10px hsl(var(--h) 75% 65%)}
+.hero-card{position:relative;overflow:hidden;border:1px solid var(--gold);border-radius:18px;padding:20px;background:radial-gradient(circle at 85% 0,rgba(118,85,200,.6),transparent 55%),var(--card);min-width:0}
+.hero-card::after{content:"";position:absolute;inset:6px;border:1px solid var(--line);border-radius:13px;pointer-events:none}
+.hero-card h3{font-size:1.8rem;overflow-wrap:anywhere}
+.hero-card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:14px 0 0}.hero-card dt{color:var(--mute)}.hero-card dd{margin:0;font-weight:800;text-align:right;overflow-wrap:anywhere}
+.kicker{color:var(--blue);font-weight:600;font-size:.85rem}
+.status{color:var(--gold);font-weight:600;margin:12px 0}
 .note{color:var(--mute);font-size:.88rem}
-footer{padding-block:36px}
-:focus-visible{outline:3px solid #fff;outline-offset:-3px}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-#top{padding-left:40px}#top li{padding:6px 0}
-body{margin:0}img{max-width:100%}[hidden]{display:none!important}
-.alt{background:var(--card);color:var(--fg)}
-details ul{padding-left:18px;margin:10px 0 0}details li{margin-bottom:6px}
+details{background:var(--card);border:1px solid #2c325a;border-radius:12px;padding:0 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:800;padding:15px 0}details>:last-child{padding-bottom:14px;margin-bottom:0}details ul{margin:0;padding-left:18px}details li{margin-bottom:6px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:.95rem var(--t);margin:0}
+#top{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#top li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px;background:var(--card);border:1px solid #2c325a;border-radius:14px;--m:#6b7099}
+#top li.p1{--m:#f2c75c}#top li.p2{--m:#cfd6e6}#top li.p3{--m:#cd8a55}
+#top li.p1,#top li.p2,#top li.p3{border-color:var(--m);background:linear-gradient(100deg,color-mix(in srgb,var(--m) 22%,var(--card)),var(--card) 70%)}
+.place{display:grid;place-items:center;width:46px;height:46px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--m);color:#12132a;font:800 1.1rem var(--t)}
+.who{overflow-wrap:anywhere;font-weight:800}.who small{display:block;color:var(--m);font-weight:600}#top li:not(.p1):not(.p2):not(.p3) small{color:var(--mute)}
+.pts{text-align:right;font:800 1.25rem var(--t);font-variant-numeric:tabular-nums}.pts small{display:block;font:600 .72rem var(--t);color:var(--mute)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.filters button{min-height:44px;padding:8px 16px;border-radius:30px;border:1px solid #3a416b;background:var(--bg2);color:var(--fg);font:600 .9rem var(--t);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1d1503}
+.news{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.news article{padding:0;overflow:hidden;transition:transform .2s,box-shadow .2s}.news article:hover{transform:translateY(-4px);box-shadow:0 10px 30px rgba(118,85,200,.35)}
+.news article>svg{display:block;width:100%;height:auto}.news .b{padding:16px}.news p{color:var(--mute);margin:8px 0}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:.82rem;font-weight:600;color:var(--blue);margin-bottom:8px}.meta time{color:var(--mute)}
+.join{text-align:center;padding:32px 18px;background:radial-gradient(ellipse at 50% 0,rgba(85,207,255,.28),transparent 60%),radial-gradient(ellipse at 50% 100%,rgba(217,182,109,.18),transparent 60%),var(--bg2)}
+footer{padding-block:40px;color:var(--mute);font-size:.85rem}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.in{animation:rise .6s ease-out}@keyframes rise{from{opacity:.25;transform:translateY(18px)}}
+@media(min-width:760px){.cols{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.pick{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.hero .w{padding-top:260px}.hero>svg{left:50%;width:600px;transform:translateX(-50%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}}
+@media(min-width:960px){.top nav{display:flex}.tabs,.sheet{display:none}body{padding-bottom:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="hero"><div class="w">
-<h1>Land of Squad</h1>
-<p>Фан-сообщество игроков Mobile Legends: Bang Bang.<br>Найди команду, читай новости, поднимай ранг.</p>
-<a class="btn cut" href="#tg">Вступить в Telegram</a>
-</div></header>
-<main class="w">
-<section><h2>Профиль</h2>
-<p class="note">Войди, чтобы анкета заполнялась сама. Мы не получаем твой пароль и не просим телефон.</p>
-<button class="btn cut" id="login" type="button">Войти через Telegram</button>
-<div id="me" hidden><p id="hello"></p><p class="note">Заполни анкету ниже и сохрани её.</p><button class="btn cut" id="save" type="button">Сохранить профиль</button> <button class="btn cut alt" id="del" type="button">Удалить профиль</button></div>
-<p id="pst" role="status" style="color:var(--gold);font-weight:800"></p>
+<header class="top"><div class="w"><a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1 30 8v16L16 31 2 24V8Z" fill="#191E38" stroke="#D9B66D" stroke-width="1.5"/><path d="M8 24 24 8M8 20V8h12M12 24h12V12" fill="none" stroke="#55CFFF" stroke-width="1.6"/><circle cx="16" cy="16" r="3" fill="#D9B66D"/></svg>Land of Squad</a><nav aria-label="Разделы"><a href="#home">Главная</a><a href="#team">Найти команду</a><a href="#players">Игроки</a><a href="#rating">Рейтинг</a><a href="#news">Новости</a><a href="#guides">Гайды</a><a href="#tg">Сообщество</a><a href="#profile">Профиль</a></nav></div></header>
+<main>
+<div class="hero" id="home"><svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+<defs><radialGradient id="sky" cx="50%" cy="22%" r="75%"><stop offset="0" stop-color="#3b2d78"/><stop offset=".55" stop-color="#151a3a"/><stop offset="1" stop-color="#090B19"/></radialGradient>
+<radialGradient id="port"><stop offset="0" stop-color="#eafaff"/><stop offset=".35" stop-color="#55CFFF"/><stop offset=".75" stop-color="#7655C8" stop-opacity=".75"/><stop offset="1" stop-color="#7655C8" stop-opacity="0"/></radialGradient></defs>
+<rect width="400" height="520" fill="url(#sky)"/>
+<g fill="#fff6dc"><circle cx="34" cy="40" r="1.4"/><circle cx="92" cy="18" r="1"/><circle cx="318" cy="30" r="1.6"/><circle cx="368" cy="96" r="1"/><circle cx="62" cy="120" r="1"/><circle cx="280" cy="14" r="1"/></g>
+<ellipse class="glow" cx="200" cy="125" rx="105" ry="115" fill="url(#port)"/>
+<g fill="none" stroke="#D9B66D"><ellipse cx="200" cy="125" rx="66" ry="82" stroke-width="3"/><ellipse cx="200" cy="125" rx="76" ry="93" stroke-width="1" stroke-dasharray="3 9"/><path d="M200 20l7 12-7 12-7-12ZM116 125l9-6 9 6-9 6ZM266 125l9-6 9 6-9 6Z" fill="#D9B66D"/></g>
+<path d="M0 225 45 150 70 190 105 135 150 235ZM250 235 300 130 332 185 360 148 400 215V240Z" fill="#262a57"/>
+<path d="M0 260 60 190 100 232 135 205 185 262 215 262 265 205 305 240 345 185 400 250V320H0Z" fill="#171b39"/>
+<path d="M186 205h28l52 120H134Z" fill="#2b2f5c"/><path d="M200 208 160 325M200 208v117M200 208l40 117" stroke="#55CFFF" stroke-opacity=".6" fill="none"/>
+<g fill="#55CFFF" class="glow"><path d="M52 96l10 18-10 26-10-26Z"/><path d="M346 70l8 15-8 21-8-21Z"/><path d="M318 150l5 9-5 14-5-14Z"/></g>
+<g fill="#0f1229"><path d="M96 262h16v-62l-8-18-8 18ZM288 262h16v-62l-8-18-8 18Z"/><path d="M0 285Q90 245 175 300L0 340ZM400 285q-90-40-175 15l175 40Z"/></g>
+<rect y="318" width="400" height="202" fill="#090B19"/></svg><div class="w"><h1>LAND OF SQUAD</h1><p class="motto">Твоя команда. Твоя легенда. Твой путь к победе.</p>
+<p class="d">Сообщество игроков Mobile Legends: Bang Bang. Находи напарников, собирай команду, развивайся и поднимайся в рейтинге.</p>
+<div class="row"><a class="btn" href="#team">Найти команду</a><a class="btn alt" id="herotg" href="https://t.me/landofsquad" target="_blank" rel="noopener">Вступить в Telegram</a></div></div></div>
+<div class="w">
+<section id="team"><h2>Найти команду</h2><p class="lead">Выбери роль и ранг, впиши ник и ID. Анкету опубликует наш бот в Telegram-группе.</p>
+<div class="cols"><div class="panel"><h3>Роль</h3><div class="pick" id="roles"></div><h3>Ранг</h3><div class="pick" id="ranks"></div>
+<label>Игровой ник<input id="nick" maxlength="30" placeholder="Твой ник" autocomplete="off"></label>
+<label>Игровой ID<input id="gid" maxlength="25" placeholder="12345678 (1234)" autocomplete="off"></label>
+<label>Telegram username (по желанию)<input id="tgu" maxlength="33" placeholder="@username" autocapitalize="off" autocomplete="off"></label></div>
+<div><div class="hero-card" id="vcard"><div class="kicker">Так тебя увидят в группе</div><h3 id="v-nick">Безымянный герой</h3><dl><dt>Игровой ID</dt><dd id="v-gid">—</dd><dt>Telegram</dt><dd id="v-tg">—</dd><dt>Роль</dt><dd id="v-role">—</dd><dt>Ранг</dt><dd id="v-rank">—</dd></dl></div>
+<p class="status" id="st" role="status">Сначала вступи в группу. Всё, что в анкете, увидят её участники.</p>
+<div class="row"><button class="btn" id="send" type="button">Отправить в Telegram</button><button class="btn alt" id="copy" type="button">Скопировать анкету</button></div>
+<details id="raw" style="margin-top:12px"><summary>Текст анкеты</summary><pre id="msg"></pre></details></div></div></section>
+<section id="profile"><h2>Профиль героя</h2><p class="lead">Войди через Telegram, и анкета будет заполняться сама. Пароль и телефон мы не получаем.</p>
+<button class="btn" id="login" type="button">Войти через Telegram</button>
+<div id="me" hidden><p id="hello"></p><div class="cols"><div class="hero-card" id="pcard"><div class="kicker">Сохранено в профиле. Видишь только ты</div><h3 id="p-nick">Безымянный герой</h3><dl><dt>Игровой ID</dt><dd id="p-gid">—</dd><dt>Telegram</dt><dd id="p-tg">—</dd><dt>Роль</dt><dd id="p-role">—</dd><dt>Ранг</dt><dd id="p-rank">—</dd></dl></div>
+<div class="panel"><p class="note">Чтобы изменить данные, поправь анкету и нажми «Сохранить профиль».</p><div class="row"><a class="btn alt" href="#team">Изменить анкету</a><button class="btn" id="save" type="button">Сохранить профиль</button><button class="btn alt" id="del" type="button">Удалить профиль</button></div></div></div></div>
+<p class="status" id="pst" role="status"></p>
 <details><summary>Какие данные мы храним</summary><p>Только после нажатия «Сохранить профиль»: номер аккаунта от Telegram, игровой ник, игровой ID, роль, ранг и @username, если ты его указал. Данные лежат в сервисе Cloudflare и нужны для заполнения анкеты. Кнопка «Удалить профиль» стирает запись.</p></details></section>
-<section><h2>Анкета игрока</h2>
-<h3 style="margin:0 0 8px">Роль</h3><div class="roles" id="roles"></div>
-<label>Игровой ник<input id="nick" placeholder="Твой ник"></label>
-<label>Игровой ID<input id="gid" placeholder="12345678 (1234)"></label>
-<label>Твой Telegram (по желанию)<input id="tgu" placeholder="@username" autocapitalize="off"></label>
-<h3 style="margin:16px 0 8px">Ранг</h3><div class="roles" id="ranks"></div>
-<pre id="msg"></pre>
-<p><button class="btn cut" id="send" type="button">Отправить в Telegram</button></p>
-<p id="st" role="status" style="color:var(--gold);font-weight:800">Сначала вступи в группу. Анкету опубликует наш бот, а затем откроется группа. Твои данные из анкеты увидят все участники.</p>
-<button class="btn cut alt" id="copy" type="button">Скопировать анкету</button>
-</section>
-<section><h2>Топ игроков</h2>
-<p class="note" id="topnote">Топ скоро появится.</p>
-<ol class="card cut" id="top" hidden></ol></section>
-<section><h2>Новости</h2>
-<p class="note">Обновлено 5 декабря 2026.</p>
-<article class="card cut"><span class="tag">Событие</span><h3>Friend Fest и «Аватар: Легенда об Аанге»</h3><p>Коллаборация стартовала 4 декабря. Заявлены образы Aang для Zilong и Katara для Kadita. Условия получения смотри в игре.</p><p><a style="color:var(--blue)" href="https://gamingonphone.com/news/mobile-legends-bang-bang-december-2026-leaks-upcoming-new-skins-events-and-more/" target="_blank" rel="noopener">Источник: GamingonPhone</a></p></article>
-<article class="card cut"><span class="tag">Слухи</span><h3>Новые образы декабря</h3><p>По утечкам, ждём Starlight-образ Suyou и коллекционный образ Lylia. Точных дат в источнике нет.</p><p><a style="color:var(--blue)" href="https://gamingonphone.com/news/mobile-legends-bang-bang-december-2026-leaks-upcoming-new-skins-events-and-more/" target="_blank" rel="noopener">Источник: GamingonPhone</a></p></article>
-<article class="card cut"><span class="tag">Киберспорт</span><h3>M8 пройдёт в Турции</h3><p>Чемпионат мира M8 запланирован на январь 2027 года.</p><p><a style="color:var(--blue)" href="https://www.gmanetwork.com/news/sports/othersports/974093/m8-world-championship-to-be-hosted-by-turkey-as-mlbb-unveils-roadmap/story/" target="_blank" rel="noopener">Источник: GMA News</a></p></article>
-</section>
-<section><h2>Баланс: патч 2.2.23</h2>
-<p class="note">Оригинальный сервер, 11 ноября 2026.</p>
-<details open><summary>Усиления героев ▲</summary><ul><li><b>Xavier:</b> урон Mystic Field вырос примерно вдвое, Mystic Barrier больше не бьёт напрямую, 1 и 2 навыки отзывчивее</li><li><b>Lunox:</b> новые бонусы пассивки; базовый урон ульты ниже, но он сильнее растёт</li><li><b>Freya:</b> лечится за счёт Sacred Orb; лечение от базовых атак в ульте убрано, перезарядка ульты дольше</li><li><b>Aldous:</b> 2 навык: перезарядка 8 секунд и больше снижения урона</li><li><b>Kaja:</b> дольше держится Soaring и лучше повороты, ульта чуть медленнее</li><li><b>Melissa:</b> частично вернули передачу урона у Muddle</li></ul></details>
+<section id="players"><h2>Игроки</h2><div class="panel"><h3>Зал героев пока закрыт</h3><p class="lead">Профили других игроков на сайте не показываются. Анкеты тех, кто ищет команду, смотри в нашей группе.</p><a class="btn alt" href="#tg">Перейти к сообществу</a></div></section>
+<section id="rating"><h2>Рейтинг</h2><p class="lead">Лучшие игроки сообщества. При равных очках место общее.</p><p class="panel" id="topnote">Топ скоро появится.</p><ol id="top" hidden></ol></section>
+<section id="news"><h2>Новости</h2><p class="lead">Обновлено 5 декабря 2026.</p><div class="filters" data-for="newslist"></div><div class="news" id="newslist"><article class="panel" data-c="События"><svg viewBox="0 0 320 130" aria-hidden="true"><rect width="320" height="130" fill="#11152A"/><circle cx="160" cy="65" r="75" fill="#55CFFF" opacity=".22"/><path d="M0 130 50 74l30 30 30-22 30 48ZM190 130l40-52 24 26 28-34 38 60Z" fill="#232849"/><g fill="none" stroke="#D9B66D" stroke-width="2.5" stroke-linejoin="round"><path d="M160 20l12 29 31 3-24 20 8 31-27-17-27 17 8-31-24-20 31-3Z"/><circle cx="160" cy="65" r="52" stroke-dasharray="3 8"/></g></svg><div class="b"><div class="meta"><span>События</span><time datetime="2026-12-04">4 декабря 2026</time></div><h3>Friend Fest и «Аватар: Легенда об Аанге»</h3><p>Коллаборация стартовала 4 декабря. Заявлены образы Aang для Zilong и Katara для Kadita. Условия получения смотри в игре.</p><a href="https://gamingonphone.com/news/mobile-legends-bang-bang-december-2026-leaks-upcoming-new-skins-events-and-more/" target="_blank" rel="noopener">Источник: GamingonPhone</a></div></article><article class="panel" data-c="Слухи"><svg viewBox="0 0 320 130" aria-hidden="true"><rect width="320" height="130" fill="#11152A"/><circle cx="160" cy="65" r="75" fill="#7655C8" opacity=".22"/><path d="M0 130 50 74l30 30 30-22 30 48ZM190 130l40-52 24 26 28-34 38 60Z" fill="#232849"/><g fill="none" stroke="#D9B66D" stroke-width="2.5" stroke-linejoin="round"><path d="M120 65s16-30 40-30 40 30 40 30-16 30-40 30-40-30-40-30Z"/><circle cx="160" cy="65" r="13"/><path d="M160 14v10M116 28l8 9M204 28l-8 9"/></g></svg><div class="b"><div class="meta"><span>Слухи</span><time datetime="2026-11-30">30 ноября 2026</time></div><h3>Новые образы декабря</h3><p>По утечкам, ждём Starlight-образ Suyou и коллекционный образ Lylia. Точных дат в источнике нет.</p><a href="https://gamingonphone.com/news/mobile-legends-bang-bang-december-2026-leaks-upcoming-new-skins-events-and-more/" target="_blank" rel="noopener">Источник: GamingonPhone</a></div></article><article class="panel" data-c="Обновления"><svg viewBox="0 0 320 130" aria-hidden="true"><rect width="320" height="130" fill="#11152A"/><circle cx="160" cy="65" r="75" fill="#D9B66D" opacity=".22"/><path d="M0 130 50 74l30 30 30-22 30 48ZM190 130l40-52 24 26 28-34 38 60Z" fill="#232849"/><g fill="none" stroke="#D9B66D" stroke-width="2.5" stroke-linejoin="round"><path d="M160 22l34 12v28c0 22-16 34-34 42-18-8-34-20-34-42V34Z"/><path d="M160 84V46m-14 14 14-14 14 14"/></g></svg><div class="b"><div class="meta"><span>Обновления</span><time datetime="2026-11-11">11 ноября 2026</time></div><h3>Патч 2.2.23</h3><p>Переработка Popol и Kupa, изменения героев и предметов. Подробности в разделе баланса ниже.</p><a href="https://timesaver.gg/blog/mlbb-patch-notes" target="_blank" rel="noopener">Источник: timesaver.gg</a></div></article><article class="panel" data-c="Киберспорт"><svg viewBox="0 0 320 130" aria-hidden="true"><rect width="320" height="130" fill="#11152A"/><circle cx="160" cy="65" r="75" fill="#cd8a55" opacity=".22"/><path d="M0 130 50 74l30 30 30-22 30 48ZM190 130l40-52 24 26 28-34 38 60Z" fill="#232849"/><g fill="none" stroke="#D9B66D" stroke-width="2.5" stroke-linejoin="round"><path d="M138 28h44v22c0 16-10 27-22 27s-22-11-22-27ZM138 36h-16c0 16 8 23 18 24m42-24h16c0 16-8 23-18 24M160 77v18m-20 8h40l-6-8h-28Z"/></g></svg><div class="b"><div class="meta"><span>Киберспорт</span><time datetime="2026-01-25">25 января 2026</time></div><h3>M8 пройдёт в Турции</h3><p>Чемпионат мира M8 запланирован на январь 2027 года.</p><a href="https://www.gmanetwork.com/news/sports/othersports/974093/m8-world-championship-to-be-hosted-by-turkey-as-mlbb-unveils-roadmap/story/" target="_blank" rel="noopener">Источник: GMA News</a></div></article></div></section>
+<section id="balance"><h2>Баланс: патч 2.2.23</h2><p class="lead">Оригинальный сервер, 11 ноября 2026. <a href="https://timesaver.gg/blog/mlbb-patch-notes" target="_blank" rel="noopener">Источник: timesaver.gg</a></p><details open><summary>Усиления героев ▲</summary><ul><li><b>Xavier:</b> урон Mystic Field вырос примерно вдвое, Mystic Barrier больше не бьёт напрямую, 1 и 2 навыки отзывчивее</li><li><b>Lunox:</b> новые бонусы пассивки; базовый урон ульты ниже, но он сильнее растёт</li><li><b>Freya:</b> лечится за счёт Sacred Orb; лечение от базовых атак в ульте убрано, перезарядка ульты дольше</li><li><b>Aldous:</b> 2 навык: перезарядка 8 секунд и больше снижения урона</li><li><b>Kaja:</b> дольше держится Soaring и лучше повороты, ульта чуть медленнее</li><li><b>Melissa:</b> частично вернули передачу урона у Muddle</li></ul></details>
 <details><summary>Ослабления героев ▼</summary><ul><li><b>Gloo:</b> короче обездвиживание 1 навыка, меньше урон взрыва и передача урона в ульте</li><li><b>Masha:</b> меньше урон от Wound и восстановление; зато быстрее чистит волны, 2 навык замедляет</li><li><b>Atlas:</b> короче Frigid Breath и реже заморозка, но больше защиты</li></ul></details>
 <details><summary>Изменения героев ◆</summary><ul><li><b>Popol и Kupa:</b> переработка: Popol может ездить на Kupa</li><li><b>Lukas:</b> больше здоровья и защиты, изменён рост урона Pulverize</li><li><b>Karrie:</b> 1 навык слабее, ульта сильнее, рывок 2 навыка следует за врагом</li><li><b>Kagura:</b> понятнее индикатор зонтика</li><li><b>Uranus:</b> урон по области от базовой атаки стал магическим</li></ul></details>
 <details><summary>Предметы, талант и заклинание</summary><ul><li><b>Antique Cuirass:</b> усилен</li><li><b>Chastise Pauldron:</b> ослаблен</li><li><b>Sprint:</b> перезарядка 75 секунд вместо 100</li><li><b>Concussive Blast:</b> больше бонус здоровья, на 50% меньше урона по миньонам</li></ul></details>
-<p class="note"><a style="color:var(--blue)" href="https://timesaver.gg/blog/mlbb-patch-notes" target="_blank" rel="noopener">Источник: timesaver.gg</a></p></section>
-<section><h2>Гайды</h2>
-<details><summary>Новичку: с чего начать</summary><p>Освой 2–3 героев одной роли и смотри на миникарту каждые несколько секунд.</p></details>
-<details><summary>Лесник: первые минуты</summary><p>Фарми лес, бери бафы и помогай линии, где враг далеко зашёл вперёд.</p></details>
-<details><summary>Роум: как помогать команде</summary><p>Открывай обзор, прикрывай стрелка и предупреждай о пропавших врагах.</p></details></section>
-<section id="tg"><h2>Наша группа</h2>
-<div class="card cut"><h3>Telegram-чат игроков</h3><p id="tgnote"></p><p><a class="btn cut" id="tglink" target="_blank" rel="noopener" hidden>Открыть Telegram</a></p></div>
-<p><strong>Правила:</strong> уважай игроков, без спама, без продажи и покупки аккаунтов, никому не давай пароли и коды входа.</p></section>
-</main>
-<footer class="w note">Неофициальный фан-проект. Не связан с Moonton. Mobile Legends: Bang Bang принадлежит правообладателю.</footer>
+</section>
+<section id="guides"><h2>Гайды</h2><p class="lead">Короткие советы на каждый матч.</p><div class="filters" data-for="guidelist"></div><div id="guidelist"><details data-c="Новичкам"><summary>С чего начать</summary><p>Освой 2–3 героев одной роли и поглядывай на миникарту каждые несколько секунд.</p></details><details data-c="Роли"><summary>Лесник: первые минуты</summary><p>Фарми лес, забирай бафы и помогай линии, где враг далеко зашёл вперёд.</p></details><details data-c="Роли"><summary>Роум: помощь команде</summary><p>Открывай обзор, прикрывай стрелка и предупреждай о пропавших врагах.</p></details><details data-c="Роли"><summary>Линия золота: спокойный фарм</summary><p>Добивай миньонов, не гонись за врагом без обзора и береги себя до поздней игры.</p></details><details data-c="Герои"><summary>Как выбирать героя</summary><p>Смотри, чего не хватает команде: контроля, защиты или урона. Новых героев сначала пробуй в обычных матчах.</p></details><details data-c="Стратегии"><summary>После выигранной драки</summary><p>Не гоняйся за выжившими. Заберите башню, черепаху или лорда.</p></details><details data-c="Сборки"><summary>Подстраивай предметы под врага</summary><p>Против сильного лечения бери антихил. Защиту выбирай по тому, какой урон у врага опаснее: физический или магический.</p></details></div></section>
+<section id="tg"><h2>Сообщество</h2><div class="panel join"><h3>Сражаемся вместе. Побеждаем вместе.</h3><p class="lead" style="margin-inline:auto">Telegram-группа, где игроки находят напарников и обсуждают игру.</p><a class="btn" id="tglink" target="_blank" rel="noopener" hidden>Открыть Telegram</a><p class="note" id="tgnote"></p></div>
+<details style="margin-top:12px" open><summary>Правила</summary><ul><li>Уважай игроков.</li><li>Без спама.</li><li>Без покупки и продажи аккаунтов.</li><li>Никому не давай пароли и коды входа.</li></ul></details>
+<details><summary>О проекте</summary><p>Land of Squad — фан-сообщество игроков Mobile Legends: Bang Bang.</p></details></section>
+</div></main>
+<footer class="w">Неофициальный фан-проект. Не связан с Moonton. Mobile Legends: Bang Bang принадлежит правообладателю.</footer>
+<div class="panel sheet" id="sheet" hidden><a href="#home">Главная</a><a href="#team">Найти команду</a><a href="#players">Игроки</a><a href="#rating">Рейтинг</a><a href="#news">Новости</a><a href="#guides">Гайды</a><a href="#tg">Сообщество</a><a href="#profile">Профиль</a></div>
+<nav class="tabs" aria-label="Нижнее меню"><a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M6 10v10h12V10"/></svg>Главная</a><a href="#team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20c0-4 3-6 6-6s6 2 6 6M17 8v6M14 11h6"/></svg>Команда</a><a href="#rating"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0ZM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v5M8 20h8"/></svg>Рейтинг</a><a href="#news"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5ZM8 8h8M8 12h8M8 16h5"/></svg>Новости</a><button type="button" id="more" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>Меню</button></nav>
 <script>
 const TELEGRAM="https://t.me/landofsquad";
 const BOT_URL="https://landofsquad-bot.landofsquad.workers.dev";
 const $=id=>document.getElementById(id);let role="Лесник";
-function msg(){$("msg").textContent=`Ищу команду!\nНик: ${$("nick").value||"—"}\nID: ${$("gid").value||"—"}\nРоль: ${role}\nРанг: ${rank}${tgu()?"\nTelegram: @"+tgu():""}`}
+function card(p,d){$(p+"-nick").textContent=d.nick||"Безымянный герой";$(p+"-gid").textContent=d.gid||"—";$(p+"-tg").textContent=d.tg?"@"+d.tg:"—";$(p+"-role").textContent=d.role||"—";$(p+"-rank").textContent=d.rank||"—"}
+const now=()=>({nick:$("nick").value.trim(),gid:$("gid").value.trim(),tg:tgu(),role,rank});
+function msg(){card("v",now());$("msg").textContent=`Ищу команду!\nНик: ${$("nick").value||"—"}\nID: ${$("gid").value||"—"}\nРоль: ${role}\nРанг: ${rank}${tgu()?"\nTelegram: @"+tgu():""}`}
 function tgu(){return $("tgu").value.trim().replace(/^@/,"")}
 let rank="Эпик";
-function pick(box,list,cur,set){list.forEach(r=>{const b=document.createElement("button");b.type="button";b.className="cut";b.textContent=r;b.setAttribute("aria-pressed",r==cur);b.onclick=()=>{set(r);[...$(box).children].forEach(x=>x.setAttribute("aria-pressed",x==b));msg()};$(box).append(b)})}
+const ic=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
+const ICONS={"Лесник":ic("M5 19C5 9 11 4 20 4c0 10-6 15-15 15ZM5 19 14 10"),"Мид":ic("M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3Z"),"Линия опыта":ic("M4 20 18 6M12 4h8v8M4 14l6 6"),"Линия золота":ic("M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM12 8l3 4-3 4-3-4Z"),"Роум":ic("M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6Z")};
+function pick(box,list,cur,set){list.forEach(r=>{const b=document.createElement("button");b.type="button";b.textContent=r;if(box=="roles")b.insertAdjacentHTML("afterbegin",ICONS[r]);else b.style.setProperty("--h",[25,95,200,350,280,45,310,15,50,185][list.indexOf(r)]);b.setAttribute("aria-pressed",r==cur);b.onclick=()=>{set(r);[...$(box).children].forEach(x=>x.setAttribute("aria-pressed",x==b));msg()};$(box).append(b)})}
 pick("roles",["Лесник","Мид","Линия опыта","Линия золота","Роум"],role,r=>role=r);
 pick("ranks",["Воин","Элита","Мастер","Грандмастер","Эпик","Легенда","Мифик","Мифическая честь","Мифическая слава","Мифический бессмертный"],rank,r=>rank=r);
 $("nick").oninput=$("gid").oninput=$("tgu").oninput=msg;msg();
-$("copy").onclick=()=>{const fail=()=>{getSelection().selectAllChildren($("msg"));$("st").textContent="Текст выделен, скопируй его вручную."};
+$("copy").onclick=()=>{const fail=()=>{$("raw").open=true;getSelection().selectAllChildren($("msg"));$("st").textContent="Текст выделен, скопируй его вручную."};
 navigator.clipboard?navigator.clipboard.writeText($("msg").textContent).then(()=>$("st").textContent="Скопировано. Вставь в чат группы.",fail):fail()};
 // топ игроков читается из файла top.txt: одна строка = "ник - очки"
 fetch("top.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
 t.split("\n").map(l=>l.match(/^\s*(.+?)\s+[-–—]\s+(\d+)\s*$/)).filter(Boolean).map(m=>[m[1],+m[2]]).sort((a,b)=>b[1]-a[1]).slice(0,10)
-.forEach(p=>{const li=document.createElement("li");li.textContent=`${p[0]}: ${p[1]} очков`;$("top").append(li)});
+.forEach((p,i,all)=>{const place=all.findIndex(x=>x[1]==p[1])+1,li=document.createElement("li");if(place<4)li.className="p"+place;
+const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
+const who=el("span","who",p[0]);who.append(el("small","",["★ Золото","★ Серебро","★ Бронза"][place-1]||"Участник рейтинга"));
+const pts=el("span","pts",p[1]);pts.append(el("small","","очки"));
+li.append(el("span","place",place),who,pts);$("top").append(li)});
 if($("top").children.length){$("top").hidden=false;$("topnote").hidden=true}}).catch(()=>{});
 $("send").onclick=async()=>{const say=t=>$("st").textContent=t;
 const nick=$("nick").value.trim(),gid=$("gid").value.trim();
@@ -134,21 +192,31 @@ try{localStorage.setItem("tglogin",JSON.stringify({state,verifier}))}catch{retur
 const challenge=b64u(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
 location.href="https://oauth.telegram.org/auth?"+new URLSearchParams({client_id:"9262227841",redirect_uri:REDIRECT,response_type:"code",scope:"openid profile",state,code_challenge:challenge,code_challenge_method:"S256"})};
 async function loadProfile(){const r=await api({action:"get"});if(!r.ok)return psay(`Не получилось загрузить профиль (код ${r.status}).`);
-const p=await r.json();$("login").hidden=true;$("me").hidden=false;$("hello").textContent="Привет, "+(p?.nick||"игрок")+"!";
+const p=await r.json();$("login").hidden=true;$("me").hidden=false;card("p",p||{});$("hello").textContent="Привет, "+(p?.nick||"игрок")+"!";
 if(p){$("nick").value=p.nick;$("gid").value=p.gid;$("tgu").value=p.tg?"@"+p.tg:"";press("roles",p.role);press("ranks",p.rank);msg();psay("Анкета заполнена из профиля.")}else psay("Профиля пока нет.")}
 (async()=>{const q=new URLSearchParams(location.search);if(!q.has("code")&&!q.has("error"))return;
 let saved;try{saved=JSON.parse(localStorage.getItem("tglogin"));localStorage.removeItem("tglogin")}catch{}
-history.replaceState(null,"",REDIRECT);$("me").scrollIntoView();$("pst").scrollIntoView({block:"center"});
+history.replaceState(null,"",REDIRECT);$("profile").scrollIntoView();
 if(q.has("error")||!saved||saved.state!==q.get("state"))return psay("Вход не выполнен. Нажми кнопку ещё раз в этом же браузере.");
 psay("Выполняю вход...");
 try{const r=await fetch(BOT_URL+"/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:q.get("code"),verifier:saved.verifier,redirect_uri:REDIRECT})});
 if(!r.ok)return psay(`Не получилось войти (код ${r.status}).`);token=await r.text();await loadProfile()}catch{psay("Нет связи с сервером.")}})();
-$("save").onclick=async()=>{try{const r=await api({action:"save",profile:{nick:$("nick").value,gid:$("gid").value,role,rank,tg:tgu()}});
+$("save").onclick=async()=>{try{const r=await api({action:"save",profile:now()});if(r.ok)card("p",now());
 psay(r.ok?"Профиль сохранён.":r.status==400?"Проверь ник, ID и Telegram в анкете.":r.status==401?"Вход устарел, обнови страницу и войди снова.":`Ошибка (код ${r.status}).`)}catch{psay("Нет связи с сервером.")}};
 $("del").onclick=async()=>{if(!delAsk){delAsk=true;return psay("Нажми «Удалить профиль» ещё раз для подтверждения.")}delAsk=false;
-try{const r=await api({action:"delete"});psay(r.ok?"Профиль удалён.":`Ошибка (код ${r.status}).`)}catch{psay("Нет связи с сервером.")}};
+try{const r=await api({action:"delete"});if(r.ok)card("p",{});psay(r.ok?"Профиль удалён.":`Ошибка (код ${r.status}).`)}catch{psay("Нет связи с сервером.")}};
+// фильтры, меню, подсветка раздела
+document.querySelectorAll(".filters").forEach(f=>{const items=[...$(f.dataset.for).children];
+const cats=f.dataset.for=="newslist"?["Обновления","События","Киберспорт","Слухи"]:["Новичкам","Роли","Герои","Стратегии","Сборки"];
+["Все",...cats].forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.textContent=c;b.setAttribute("aria-pressed",!i);
+b.onclick=()=>{[...f.children].forEach(x=>x.setAttribute("aria-pressed",x==b));items.forEach(x=>x.hidden=i>0&&x.dataset.c!=c)};f.append(b)})});
+const menu=open=>{$("sheet").hidden=!open;$("more").setAttribute("aria-expanded",open)};
+$("more").onclick=()=>menu($("sheet").hidden);$("sheet").onclick=e=>{if(e.target.closest("a"))menu(false)};
+addEventListener("keydown",e=>{if(e.key=="Escape")menu(false)});
+if("IntersectionObserver" in window){const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.querySelectorAll(".tabs a,.top nav a").forEach(a=>a.classList.toggle("on",a.hash=="#"+e.target.id))}),{rootMargin:"-40% 0px -55% 0px"});
+const rise=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");rise.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px"});
+document.querySelectorAll("#home,section").forEach(s=>{spy.observe(s);if(s.id!="home")rise.observe(s)})}
 if(TELEGRAM){$("tglink").href=TELEGRAM;$("tglink").hidden=false;$("tgnote").textContent=TELEGRAM}
 </script>
-
 </body>
 </html>
