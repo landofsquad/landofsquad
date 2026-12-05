@@ -42,6 +42,7 @@ body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 .alt{background:var(--card);color:var(--fg)}
 details ul{padding-left:18px;margin:10px 0 0}details li{margin-bottom:6px}
 </style>
+<script async src="https://telegram.org/js/telegram-login.js"></script>
 </head>
 <body>
 <header class="hero"><div class="w">
@@ -50,6 +51,12 @@ details ul{padding-left:18px;margin:10px 0 0}details li{margin-bottom:6px}
 <a class="btn cut" href="#tg">Вступить в Telegram</a>
 </div></header>
 <main class="w">
+<section><h2>Профиль</h2>
+<p class="note">Войди, чтобы анкета заполнялась сама. Мы не получаем твой пароль и не просим телефон.</p>
+<button class="btn cut" id="login" type="button">Войти через Telegram</button>
+<div id="me" hidden><p id="hello"></p><p class="note">Заполни анкету ниже и сохрани её.</p><button class="btn cut" id="save" type="button">Сохранить профиль</button> <button class="btn cut alt" id="del" type="button">Удалить профиль</button></div>
+<p id="pst" role="status" style="color:var(--gold);font-weight:800"></p>
+<details><summary>Какие данные мы храним</summary><p>Только после нажатия «Сохранить профиль»: номер аккаунта от Telegram, игровой ник, игровой ID, роль, ранг и @username, если ты его указал. Данные лежат в сервисе Cloudflare и нужны для заполнения анкеты. Кнопка «Удалить профиль» стирает запись.</p></details></section>
 <section><h2>Анкета игрока</h2>
 <h3 style="margin:0 0 8px">Роль</h3><div class="roles" id="roles"></div>
 <label>Игровой ник<input id="nick" placeholder="Твой ник"></label>
@@ -115,6 +122,23 @@ if(r.ok){say("Анкета отправлена. Открываю группу..
 else say(r.status==429?"Подожди минуту перед следующей отправкой.":`Не удалось отправить (код ${r.status}). Скопируй анкету и вставь в группу.`)}
 catch{say("Нет связи с сервером. Скопируй анкету и вставь в группу.")}
 $("send").disabled=false};
+// вход и профиль
+let token="",delAsk=false;
+const psay=t=>$("pst").textContent=t;
+const api=body=>fetch(BOT_URL+"/profile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token,...body})});
+function press(box,v){[...$(box).children].find(b=>b.textContent==v)?.click()}
+$("login").onclick=()=>{if(!window.Telegram?.Login)return psay("Вход Telegram не загрузился. Обнови страницу.");
+Telegram.Login.auth({client_id:9262227841,scope:["profile"],lang:"ru"},async res=>{
+if(!res||res.error||!res.id_token)return psay("Вход не выполнен.");
+token=res.id_token;psay("Загружаю профиль...");
+try{const r=await api({action:"get"});if(!r.ok)return psay(`Не получилось войти (код ${r.status}).`);
+const p=await r.json();$("login").hidden=true;$("me").hidden=false;$("hello").textContent="Привет, "+(p?.nick||res.user?.name||"игрок")+"!";
+if(p){$("nick").value=p.nick;$("gid").value=p.gid;$("tgu").value=p.tg?"@"+p.tg:"";press("roles",p.role);press("ranks",p.rank);msg();psay("Анкета заполнена из профиля.")}else psay("Профиля пока нет.")}
+catch{psay("Нет связи с сервером.")}})};
+$("save").onclick=async()=>{try{const r=await api({action:"save",profile:{nick:$("nick").value,gid:$("gid").value,role,rank,tg:tgu()}});
+psay(r.ok?"Профиль сохранён.":r.status==400?"Проверь ник, ID и Telegram в анкете.":r.status==401?"Вход устарел, обнови страницу и войди снова.":`Ошибка (код ${r.status}).`)}catch{psay("Нет связи с сервером.")}};
+$("del").onclick=async()=>{if(!delAsk){delAsk=true;return psay("Нажми «Удалить профиль» ещё раз для подтверждения.")}delAsk=false;
+try{const r=await api({action:"delete"});psay(r.ok?"Профиль удалён.":`Ошибка (код ${r.status}).`)}catch{psay("Нет связи с сервером.")}};
 if(TELEGRAM){$("tglink").href=TELEGRAM;$("tglink").hidden=false;$("tgnote").textContent=TELEGRAM}
 </script>
 
