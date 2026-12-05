@@ -80,7 +80,7 @@ body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 <footer class="w note">Неофициальный фан-проект. Не связан с Moonton. Mobile Legends: Bang Bang принадлежит правообладателю.</footer>
 <script>
 const TELEGRAM="https://t.me/landofsquad";
-const BOT_URL="https://landofsquad-bot.shalnenco1990.workers.dev"; // ссылка вида https://t.me/название
+const BOT_URL="https://landofsquad-bot.landofsquad.workers.dev"; // ссылка вида https://t.me/название
 const $=id=>document.getElementById(id);let role="Лесник";
 function msg(){$("msg").textContent=`Ищу команду!\nНик: ${$("nick").value||"—"}\nID: ${$("gid").value||"—"}\nРоль: ${role}\nРанг: ${rank}${tgu()?"\nTelegram: @"+tgu():""}`}
 function tgu(){return $("tgu").value.trim().replace(/^@/,"")}
