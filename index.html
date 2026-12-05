@@ -114,7 +114,7 @@ footer{padding-block:40px;color:var(--mute);font-size:.85rem}
 <section id="team"><h2>Найти команду</h2><p class="lead">Выбери роль и ранг, впиши ник и ID. Анкету опубликует наш бот в Telegram-группе.</p>
 <div class="cols"><div class="panel"><h3>Роль</h3><div class="pick" id="roles"></div><h3>Ранг</h3><div class="pick" id="ranks"></div>
 <label>Игровой ник<input id="nick" maxlength="30" placeholder="Твой ник" autocomplete="off"></label>
-<label>Игровой ID<input id="gid" maxlength="25" placeholder="12345678 (1234)" autocomplete="off"></label>
+<label>Игровой ID<input id="gid" maxlength="25" autocorrect="off" placeholder="12345678 (1234)" autocomplete="off"></label>
 <label>Telegram username (по желанию)<input id="tgu" maxlength="33" placeholder="@username" autocapitalize="off" autocomplete="off"></label></div>
 <div><div class="hero-card" id="vcard"><div class="kicker">Так тебя увидят в группе</div><h3 id="v-nick">Безымянный герой</h3><dl><dt>Игровой ID</dt><dd id="v-gid">—</dd><dt>Telegram</dt><dd id="v-tg">—</dd><dt>Роль</dt><dd id="v-role">—</dd><dt>Ранг</dt><dd id="v-rank">—</dd></dl></div>
 <p class="status" id="st" role="status">Сначала вступи в группу. Всё, что в анкете, увидят её участники.</p>
@@ -147,7 +147,8 @@ const TELEGRAM="https://t.me/landofsquad";
 const BOT_URL="https://landofsquad-bot.landofsquad.workers.dev";
 const $=id=>document.getElementById(id);let role="Лесник";
 function card(p,d){$(p+"-nick").textContent=d.nick||"Безымянный герой";$(p+"-gid").textContent=d.gid||"—";$(p+"-tg").textContent=d.tg?"@"+d.tg:"—";$(p+"-role").textContent=d.role||"—";$(p+"-rank").textContent=d.rank||"—"}
-const now=()=>({nick:$("nick").value.trim(),gid:$("gid").value.trim(),tg:tgu(),role,rank});
+const cleanId=()=>$("gid").value.normalize("NFKC").replace(/[^0-9()]+/g," ").trim();
+const now=()=>({nick:$("nick").value.trim(),gid:cleanId(),tg:tgu(),role,rank});
 function msg(){card("v",now());$("msg").textContent=`Ищу команду!\nНик: ${$("nick").value||"—"}\nID: ${$("gid").value||"—"}\nРоль: ${role}\nРанг: ${rank}${tgu()?"\nTelegram: @"+tgu():""}`}
 function tgu(){return $("tgu").value.trim().replace(/^@/,"")}
 let rank="Эпик";
@@ -169,16 +170,16 @@ const pts=el("span","pts",p[1]);pts.append(el("small","","очки"));
 li.append(el("span","place",place),who,pts);$("top").append(li)});
 if($("top").children.length){$("top").hidden=false;$("topnote").hidden=true}}).catch(()=>{});
 $("send").onclick=async()=>{const say=t=>$("st").textContent=t;
-const nick=$("nick").value.trim(),gid=$("gid").value.trim();
+const nick=$("nick").value.trim(),gid=cleanId();
 if(!nick||nick.length>30||/(https?:|t\.me|www\.|@)/i.test(nick))return say("Впиши ник: до 30 знаков, без ссылок и @.");
 if(!/^[0-9 ()]{5,25}$/.test(gid))return say("Впиши игровой ID цифрами, например 12345678 (1234).");
 if(tgu()&&!/^[A-Za-z0-9_]{4,32}$/.test(tgu()))return say("Проверь Telegram: только латиница, цифры и _, например @username.");
 $("send").disabled=true;say("Отправляю анкету...");
 try{const r=await fetch(BOT_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nick,gid,role,rank,tg:tgu()})});
-if(r.ok){say("Анкета отправлена. Открываю группу...");location.href=TELEGRAM}
+if(r.ok){say("Анкета отправлена. ");const a=document.createElement("a");a.href=TELEGRAM;a.textContent="Открыть группу";$("st").append(a);location.href=TELEGRAM}
 else say(r.status==429?"Подожди минуту перед следующей отправкой.":`Не удалось отправить (код ${r.status}). Скопируй анкету и вставь в группу.`)}
-catch{say("Нет связи с сервером. Скопируй анкету и вставь в группу.")}
-$("send").disabled=false};
+catch(x){say(`Нет связи с сервером (${x.name}). Скопируй анкету и вставь в группу.`)}
+$("send").disabled=false;$("st").scrollIntoView({block:"center"})};
 // вход и профиль
 let token="",delAsk=false;
 const psay=t=>$("pst").textContent=t;
