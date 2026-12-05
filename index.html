@@ -80,7 +80,7 @@ body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 <footer class="w note">Неофициальный фан-проект. Не связан с Moonton. Mobile Legends: Bang Bang принадлежит правообладателю.</footer>
 <script>
 const TELEGRAM="https://t.me/landofsquad";
-const BOT_URL="https://landofsquad-bot.landofsquad.workers.dev"; // ссылка вида https://t.me/название
+const BOT_URL="https://landofsquad-bot.landofsquad.workers.dev";
 const $=id=>document.getElementById(id);let role="Лесник";
 function msg(){$("msg").textContent=`Ищу команду!\nНик: ${$("nick").value||"—"}\nID: ${$("gid").value||"—"}\nРоль: ${role}\nРанг: ${rank}${tgu()?"\nTelegram: @"+tgu():""}`}
 function tgu(){return $("tgu").value.trim().replace(/^@/,"")}
@@ -91,10 +91,11 @@ pick("ranks",["Воин","Элита","Мастер","Грандмастер","�
 $("nick").oninput=$("gid").oninput=$("tgu").oninput=msg;msg();
 $("copy").onclick=()=>{const fail=()=>{getSelection().selectAllChildren($("msg"));$("st").textContent="Текст выделен, скопируй его вручную."};
 navigator.clipboard?navigator.clipboard.writeText($("msg").textContent).then(()=>$("st").textContent="Скопировано. Вставь в чат группы.",fail):fail()};
-// топ игроков: [ник, очки]. Добавлять только настоящие результаты
-const TOP=[];
-TOP.sort((a,b)=>b[1]-a[1]).forEach(p=>{const li=document.createElement("li");li.textContent=`${p[0]}: ${p[1]} очков`;$("top").append(li)});
-if(TOP.length){$("top").hidden=false;$("topnote").hidden=true}
+// топ игроков читается из файла top.txt: одна строка = "ник - очки"
+fetch("top.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
+t.split("\n").map(l=>l.match(/^\s*(.+?)\s+[-–—]\s+(\d+)\s*$/)).filter(Boolean).map(m=>[m[1],+m[2]]).sort((a,b)=>b[1]-a[1]).slice(0,10)
+.forEach(p=>{const li=document.createElement("li");li.textContent=`${p[0]}: ${p[1]} очков`;$("top").append(li)});
+if($("top").children.length){$("top").hidden=false;$("topnote").hidden=true}}).catch(()=>{});
 $("send").onclick=async()=>{const say=t=>$("st").textContent=t;
 const nick=$("nick").value.trim(),gid=$("gid").value.trim();
 if(!nick||nick.length>30||/(https?:|t\.me|www\.|@)/i.test(nick))return say("Впиши ник: до 30 знаков, без ссылок и @.");
