@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://landofsquad-bot.landofsquad.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://landofsquad-bot.landofsquad.workers.dev https://challenges.cloudflare.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="theme-color" content="#090B19">
 <title>Land of Squad</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -118,12 +118,13 @@ footer{padding-block:40px;color:var(--mute);font-size:.85rem}
 <label>Telegram username (по желанию)<input id="tgu" maxlength="33" placeholder="@username" autocapitalize="off" autocomplete="off"></label></div>
 <div><div class="hero-card" id="vcard"><div class="kicker">Так тебя увидят в группе</div><h3 id="v-nick">Безымянный герой</h3><dl><dt>Игровой ID</dt><dd id="v-gid">—</dd><dt>Telegram</dt><dd id="v-tg">—</dd><dt>Роль</dt><dd id="v-role">—</dd><dt>Ранг</dt><dd id="v-rank">—</dd></dl></div>
 <p class="status" id="st" role="status">Сначала вступи в группу. Всё, что в анкете, увидят её участники.</p>
+<div id="cf" style="margin:10px 0;min-height:65px"></div>
 <div class="row"><button class="btn" id="send" type="button">Отправить в Telegram</button><button class="btn alt" id="copy" type="button">Скопировать анкету</button></div>
 <details id="raw" style="margin-top:12px"><summary>Текст анкеты</summary><pre id="msg"></pre></details></div></div></section>
-<section id="profile"><h2>Профиль героя</h2><p class="lead">Войди через Telegram, и анкета будет заполняться сама. Пароль и телефон мы не получаем.</p>
+<section id="profile"><h2>Профиль героя</h2><p class="lead">Войди через Telegram, и анкета будет заполняться сама. Вход запоминается на 30 дней. Пароль и телефон мы не получаем.</p>
 <button class="btn" id="login" type="button">Войти через Telegram</button>
 <div id="me" hidden><p id="hello"></p><div class="cols"><div class="hero-card" id="pcard"><div class="kicker">Сохранено в профиле. Видишь только ты</div><h3 id="p-nick">Безымянный герой</h3><dl><dt>Игровой ID</dt><dd id="p-gid">—</dd><dt>Telegram</dt><dd id="p-tg">—</dd><dt>Роль</dt><dd id="p-role">—</dd><dt>Ранг</dt><dd id="p-rank">—</dd></dl></div>
-<div class="panel"><p class="note">Чтобы изменить данные, поправь анкету и нажми «Сохранить профиль».</p><div class="row"><a class="btn alt" href="#team">Изменить анкету</a><button class="btn" id="save" type="button">Сохранить профиль</button><button class="btn alt" id="del" type="button">Удалить профиль</button></div></div></div></div>
+<div class="panel"><p class="note">Чтобы изменить данные, поправь анкету и нажми «Сохранить профиль».</p><div class="row"><a class="btn alt" href="#team">Изменить анкету</a><button class="btn" id="save" type="button">Сохранить профиль</button><button class="btn alt" id="del" type="button">Удалить профиль</button></div><div class="row" style="margin-top:10px"><button class="btn alt" id="out" type="button">Выйти</button><button class="btn alt" id="outall" type="button">Выйти везде</button></div></div></div></div>
 <p class="status" id="pst" role="status"></p>
 <details><summary>Какие данные мы храним</summary><p>Только после нажатия «Сохранить профиль»: номер аккаунта от Telegram, игровой ник, игровой ID, роль, ранг и @username, если ты его указал. Данные лежат в сервисе Cloudflare и нужны для заполнения анкеты. Кнопка «Удалить профиль» стирает запись.</p></details></section>
 <section id="players"><h2>Игроки</h2><div class="panel"><h3>Зал героев пока закрыт</h3><p class="lead">Профили других игроков на сайте не показываются. Анкеты тех, кто ищет команду, смотри в нашей группе.</p><a class="btn alt" href="#tg">Перейти к сообществу</a></div></section>
@@ -174,14 +175,21 @@ const nick=$("nick").value.trim(),gid=cleanId();
 if(!nick||nick.length>30||/(https?:|t\.me|www\.|@)/i.test(nick))return say("Впиши ник: до 30 знаков, без ссылок и @.");
 if(!/^[0-9 ()]{5,25}$/.test(gid))return say("Впиши игровой ID цифрами, например 12345678 (1234).");
 if(tgu()&&!/^[A-Za-z0-9_]{4,32}$/.test(tgu()))return say("Проверь Telegram: только латиница, цифры и _, например @username.");
+const cf=window.turnstile&&wid!==null?turnstile.getResponse(wid):"";
+if(!cf)return say("Проверка ещё идёт. Подожди секунду и нажми снова. Если проверка не появилась, обнови страницу.");
 $("send").disabled=true;say("Отправляю анкету...");
-try{const r=await fetch(BOT_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nick,gid,role,rank,tg:tgu()})});
+try{const r=await fetch(BOT_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nick,gid,role,rank,tg:tgu(),cf,token})});
 if(r.ok){say("Анкета отправлена. ");const a=document.createElement("a");a.href=TELEGRAM;a.textContent="Открыть группу";$("st").append(a);location.href=TELEGRAM}
-else say(r.status==429?"Подожди минуту перед следующей отправкой.":`Не удалось отправить (код ${r.status}). Скопируй анкету и вставь в группу.`)}
+else say(r.status==429?"Слишком много отправок. Попробуй позже.":r.status==403?"Проверка не пройдена. Обнови страницу и попробуй снова.":`Не удалось отправить (код ${r.status}). Скопируй анкету и вставь в группу.`)}
 catch(x){say(`Нет связи с сервером (${x.name}). Скопируй анкету и вставь в группу.`)}
+if(window.turnstile&&wid!==null)turnstile.reset(wid);
 $("send").disabled=false;$("st").scrollIntoView({block:"center"})};
+// проверка «я не робот»
+let wid=null;
+window.onTurnstile=()=>{try{wid=turnstile.render("#cf",{sitekey:"0x4AAAAAAGie--Zia1FWT-fm",theme:"dark",language:"ru"})}catch{}};
+{const sc=document.createElement("script");sc.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstile";sc.async=true;document.head.append(sc)}
 // вход и профиль
-let token="",delAsk=false;
+let token="",delAsk=false,un="";
 const psay=t=>$("pst").textContent=t;
 const api=body=>fetch(BOT_URL+"/profile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token,...body})});
 function press(box,v){[...$(box).children].find(b=>b.textContent==v)?.click()}
@@ -192,20 +200,25 @@ $("login").onclick=async()=>{const state=rnd(),verifier=rnd();
 try{localStorage.setItem("tglogin",JSON.stringify({state,verifier}))}catch{return psay("Браузер запрещает хранение данных. Выключи режим инкогнито.")}
 const challenge=b64u(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
 location.href="https://oauth.telegram.org/auth?"+new URLSearchParams({client_id:"9262227841",redirect_uri:REDIRECT,response_type:"code",scope:"openid profile",state,code_challenge:challenge,code_challenge_method:"S256"})};
-async function loadProfile(){const r=await api({action:"get"});if(!r.ok)return psay(`Не получилось загрузить профиль (код ${r.status}).`);
+function setSession(t,u){token=t;un=u||"";try{t?localStorage.setItem("los_session",JSON.stringify({t,u:un})):localStorage.removeItem("los_session")}catch{}
+$("login").hidden=!!t;$("me").hidden=!t;$("tgu").disabled=!!t;if(t)$("tgu").value=un?"@"+un:"";$("tgu").placeholder=t?"берётся из входа Telegram":"@username";msg()}
+async function loadProfile(){const r=await api({action:"get"});if(r.status==401){setSession("","");return psay("Вход устарел. Войди через Telegram ещё раз.")}if(!r.ok)return psay(`Не получилось загрузить профиль (код ${r.status}).`);
 const p=await r.json();$("login").hidden=true;$("me").hidden=false;card("p",p||{});$("hello").textContent="Привет, "+(p?.nick||"игрок")+"!";
-if(p){$("nick").value=p.nick;$("gid").value=p.gid;$("tgu").value=p.tg?"@"+p.tg:"";press("roles",p.role);press("ranks",p.rank);msg();psay("Анкета заполнена из профиля.")}else psay("Профиля пока нет.")}
+if(p){$("nick").value=p.nick;$("gid").value=p.gid;press("roles",p.role);press("ranks",p.rank);msg();psay("Анкета заполнена из профиля.")}else psay("Профиля пока нет.")}
 (async()=>{const q=new URLSearchParams(location.search);if(!q.has("code")&&!q.has("error"))return;
 let saved;try{saved=JSON.parse(localStorage.getItem("tglogin"));localStorage.removeItem("tglogin")}catch{}
 history.replaceState(null,"",REDIRECT);$("profile").scrollIntoView();
 if(q.has("error")||!saved||saved.state!==q.get("state"))return psay("Вход не выполнен. Нажми кнопку ещё раз в этом же браузере.");
 psay("Выполняю вход...");
 try{const r=await fetch(BOT_URL+"/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:q.get("code"),verifier:saved.verifier,redirect_uri:REDIRECT})});
-if(!r.ok)return psay(`Не получилось войти (код ${r.status}).`);token=await r.text();await loadProfile()}catch{psay("Нет связи с сервером.")}})();
+if(!r.ok)return psay(`Не получилось войти (код ${r.status}).`);const j=await r.json();setSession(j.s,j.un);await loadProfile()}catch{psay("Нет связи с сервером.")}})();
 $("save").onclick=async()=>{try{const r=await api({action:"save",profile:now()});if(r.ok)card("p",now());
 psay(r.ok?"Профиль сохранён.":r.status==400?"Проверь ник, ID и Telegram в анкете.":r.status==401?"Вход устарел, обнови страницу и войди снова.":`Ошибка (код ${r.status}).`)}catch{psay("Нет связи с сервером.")}};
 $("del").onclick=async()=>{if(!delAsk){delAsk=true;return psay("Нажми «Удалить профиль» ещё раз для подтверждения.")}delAsk=false;
 try{const r=await api({action:"delete"});if(r.ok)card("p",{});psay(r.ok?"Профиль удалён.":`Ошибка (код ${r.status}).`)}catch{psay("Нет связи с сервером.")}};
+try{const sv=JSON.parse(localStorage.getItem("los_session")||"null");if(sv?.t&&!new URLSearchParams(location.search).has("code")){setSession(sv.t,sv.u);loadProfile().catch(()=>{})}}catch{}
+$("out").onclick=()=>{setSession("","");card("p",{});psay("Ты вышел на этом устройстве.")};
+$("outall").onclick=async()=>{try{const r=await api({action:"revoke"});setSession("","");card("p",{});psay(r.ok?"Ты вышел на всех устройствах.":"Не получилось, попробуй ещё раз.")}catch{psay("Нет связи с сервером.")}};
 // фильтры, меню, подсветка раздела
 document.querySelectorAll(".filters").forEach(f=>{const items=[...$(f.dataset.for).children];
 const cats=f.dataset.for=="newslist"?["Обновления","События","Киберспорт","Слухи"]:["Новичкам","Роли","Герои","Стратегии","Сборки"];
