@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://landofsquad-bot.landofsquad.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Land of Squad: админка</title>
+<style>
+:root{color-scheme:dark;--bg:#090B19;--bg2:#11152A;--card:#191E38;--gold:#D9B66D;--blue:#55CFFF;--fg:#F5F2FF;--mute:#A5A8C0;--line:rgba(217,182,109,.3)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:0 max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.w{max-width:760px;margin:0 auto}
+h1{font:700 1.9rem Georgia,serif;color:var(--gold);margin:24px 0 4px}h2{margin:0 0 10px;font-size:1.2rem}
+p{margin:6px 0;color:var(--mute)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+button,.btn{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid #3a416b;background:var(--bg2);color:var(--fg);font:700 .95rem inherit;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1d1503}
+.pri{background:var(--gold);border-color:var(--gold);color:#1d1503}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;min-width:0}
+label{display:block;font-size:.85rem;color:var(--mute);margin:8px 0 2px}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid #3a416b;background:var(--bg);color:var(--fg);font:16px inherit;font-family:inherit}
+textarea{min-height:110px;resize:vertical}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.st{min-height:1.5em;color:var(--blue);margin-top:10px;overflow-wrap:anywhere}
+.warn{color:#f0a35e}
+ul{padding-left:18px;margin:6px 0}li{margin:3px 0;color:var(--mute)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+</style></head><body><div class="w">
+<h1>Админка Land of Squad</h1>
+<p id="who">Проверяю вход...</p>
+<div id="nologin" class="panel" hidden><p>Сначала войди через Telegram на сайте: открой раздел «Профиль» и нажми «Войти через Telegram». Потом вернись сюда.</p><a class="btn pri" href="./#profile">Открыть сайт</a></div>
+<div id="denied" class="panel" hidden><p class="warn" id="deniedtxt"></p></div>
+<div id="app" hidden>
+<div class="tabs" id="tabs"></div>
+<section id="p-top" class="panel" hidden><h2>Топ игроков (до 10)</h2><p>Имя без ссылок и @, очки целым числом.</p><div id="toprows"></div>
+<div class="row"><button type="button" id="topaddbtn">Добавить строку</button><button type="button" id="topbase">Взять за основу top.txt</button><button type="button" class="pri" id="topsave">Сохранить топ</button><button type="button" id="topreset">Вернуть top.txt</button></div></section>
+<section id="p-news" class="panel" hidden><h2>Новости (до 30)</h2><div id="newsrows"></div>
+<div class="row"><button type="button" id="newsadd">Добавить новость</button><button type="button" id="newsbase">Взять за основу текущие</button><button type="button" class="pri" id="newssave">Сохранить новости</button><button type="button" id="newsreset">Вернуть стандартные</button></div></section>
+<section id="p-bal" class="panel" hidden><h2>Баланс: баффы и нёрфы</h2><p>В списках одна строка на пункт, в виде «Герой: что изменилось».</p>
+<label for="bt">Название патча</label><input id="bt" maxlength="80" placeholder="патч 2.2.24">
+<label for="bd">Дата и сервер</label><input id="bd" maxlength="30" placeholder="Оригинальный сервер, 11 ноября 2026">
+<label for="bu">Ссылка на источник (https)</label><input id="bu" inputmode="url" maxlength="300">
+<label for="bl">Название источника</label><input id="bl" maxlength="40">
+<label for="bup">Усиления</label><textarea id="bup"></textarea><label for="bdown">Ослабления</label><textarea id="bdown"></textarea>
+<label for="bch">Изменения героев</label><textarea id="bch"></textarea><label for="bit">Предметы, талант, заклинание</label><textarea id="bit"></textarea>
+<div class="row"><button type="button" id="balbase">Взять за основу текущий</button><button type="button" class="pri" id="balsave">Сохранить баланс</button><button type="button" id="balreset">Вернуть стандартный</button></div></section>
+<section id="p-sys" class="panel" hidden><h2>Служебное</h2>
+<div class="row"><button type="button" id="alert">Проверить оповещения</button><button type="button" id="bk">Скачать последнюю копию данных</button></div>
+<h2 style="margin-top:18px">Журнал изменений</h2><ul id="log"></ul></section>
+<p class="st" id="st" role="status"></p>
+</div></div>
+<script>
+const BOT="https://landofsquad-bot.landofsquad.workers.dev",$=id=>document.getElementById(id);
+let tok="",site={},ask=null;
+const say=t=>{$("st").textContent=t};
+const api=b=>fetch(BOT+"/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:tok,...b})});
+const CATS=["Обновления","События","Киберспорт","Слухи"];
+const DEF_NEWS=[{t:"Friend Fest и «Аватар: Легенда об Аанге»",x:"Коллаборация стартовала 4 декабря. Заявлены образы Aang для Zilong и Katara для Kadita. Условия получения смотри в игре.",c:"События",d:"2026-12-04",u:"https://gamingonphone.com/news/mobile-legends-bang-bang-december-2026-leaks-upcoming-new-skins-events-and-more/",l:"GamingonPhone"},
+{t:"Новые образы декабря",x:"По утечкам, ждём Starlight-образ Suyou и коллекционный образ Lylia. Точных дат в источнике нет.",c:"Слухи",d:"2026-11-30",u:"https://gamingonphone.com/news/mobile-legends-bang-bang-december-2026-leaks-upcoming-new-skins-events-and-more/",l:"GamingonPhone"},
+{t:"Патч 2.2.23",x:"Переработка Popol и Kupa, изменения героев и предметов. Подробности в разделе баланса ниже.",c:"Обновления",d:"2026-11-11",u:"https://timesaver.gg/blog/mlbb-patch-notes",l:"timesaver.gg"},
+{t:"M8 пройдёт в Турции",x:"Чемпионат мира M8 запланирован на январь 2027 года.",c:"Киберспорт",d:"2026-01-25",u:"https://www.gmanetwork.com/news/sports/othersports/974093/m8-world-championship-to-be-hosted-by-turkey-as-mlbb-unveils-roadmap/story/",l:"GMA News"}];
+const DEF_BAL={t:"патч 2.2.23",d:"Оригинальный сервер, 11 ноября 2026.",u:"https://timesaver.gg/blog/mlbb-patch-notes",l:"timesaver.gg",
+up:["Xavier: урон Mystic Field вырос примерно вдвое, Mystic Barrier больше не бьёт напрямую, 1 и 2 навыки отзывчивее","Lunox: новые бонусы пассивки; базовый урон ульты ниже, но он сильнее растёт","Freya: лечится за счёт Sacred Orb; лечение от базовых атак в ульте убрано, перезарядка ульты дольше","Aldous: 2 навык: перезарядка 8 секунд и больше снижения урона","Kaja: дольше держится Soaring и лучше повороты, ульта чуть медленнее","Melissa: частично вернули передачу урона у Muddle"],
+down:["Gloo: короче обездвиживание 1 навыка, меньше урон взрыва и передача урона в ульте","Masha: меньше урон от Wound и восстановление; зато быстрее чистит волны, 2 навык замедляет","Atlas: короче Frigid Breath и реже заморозка, но больше защиты"],
+change:["Popol и Kupa: переработка: Popol может ездить на Kupa","Lukas: больше здоровья и защиты, изменён рост урона Pulverize","Karrie: 1 навык слабее, ульта сильнее, рывок 2 навыка следует за врагом","Kagura: понятнее индикатор зонтика","Uranus: урон по области от базовой атаки стал магическим"],
+items:["Antique Cuirass: усилен","Chastise Pauldron: ослаблен","Sprint: перезарядка 75 секунд вместо 100","Concussive Blast: больше бонус здоровья, на 50% меньше урона по миньонам"]};
+const mk=(tag,props={},kids=[])=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const field=(label,input)=>{const id="f"+Math.random().toString(36).slice(2);input.id=id;return mk("div",{},[mk("label",{htmlFor:id,textContent:label}),input])};
+const inp=(v,ph,max)=>mk("input",{value:v||"",placeholder:ph||"",maxLength:max||100});
+
+// вкладки
+const TABS=[["p-top","Топ"],["p-news","Новости"],["p-bal","Баланс"],["p-sys","Служебное"]];
+TABS.forEach(([id,t],i)=>{const b=mk("button",{type:"button",textContent:t});b.setAttribute("aria-pressed",!i);b.onclick=()=>{[...$("tabs").children].forEach(x=>x.setAttribute("aria-pressed",x==b));TABS.forEach(([p])=>$(p).hidden=p!=id);say("")};$("tabs").append(b)});
+
+// топ
+function topRow(n,p){const r=mk("div",{className:"r2"});r.append(field("Имя",inp(n,"Ник",30)),field("Очки",mk("input",{value:p??"",inputMode:"numeric",placeholder:"0",maxLength:6})));r.dataset.row=1;return r}
+const topRows=rows=>{$("toprows").replaceChildren(...rows.map(x=>topRow(x.n,x.p)))};
+$("topaddbtn").onclick=()=>{if($("toprows").children.length<10)$("toprows").append(topRow("",""))};
+$("topbase").onclick=async()=>{try{const t=await (await fetch("top.txt",{cache:"no-store"})).text();topRows(t.split("\n").map(l=>l.match(/^\s*(.+?)\s+[-–—]\s+(\d+)\s*$/)).filter(Boolean).map(m=>({n:m[1],p:+m[2]})).slice(0,10));say("Загружено из top.txt. Нажми «Сохранить топ».")}catch{say("Не получилось прочитать top.txt.")}};
+const topData=()=>[...$("toprows").children].map(r=>({n:r.querySelectorAll("input")[0].value.trim(),p:Number(r.querySelectorAll("input")[1].value)})).filter(x=>x.n||x.p);
+
+// новости
+function newsCard(n={}){const c=mk("div",{className:"panel"});
+const cat=mk("select");CATS.forEach(x=>cat.append(mk("option",{value:x,textContent:x})));cat.value=n.c||CATS[0];
+const date=mk("input",{type:"date",value:n.d||new Date().toISOString().slice(0,10)});
+const x=mk("textarea",{value:n.x||"",maxLength:400});x.style.minHeight="80px";
+const del=mk("button",{type:"button",textContent:"Удалить новость"});del.onclick=()=>c.remove();
+c.append(field("Заголовок",inp(n.t,"",90)),field("Текст (до 400 знаков)",x),field("Раздел",cat),field("Дата",date),field("Ссылка на источник (https, по желанию)",inp(n.u,"https://",300)),field("Название источника",inp(n.l,"",40)),mk("div",{className:"row"},[del]));return c}
+const newsCards=l=>$("newsrows").replaceChildren(...l.map(newsCard));
+$("newsadd").onclick=()=>{if($("newsrows").children.length<30)$("newsrows").prepend(newsCard())};
+$("newsbase").onclick=()=>{newsCards(site.news?.length?site.news:DEF_NEWS);say("Загружено. Измени и нажми «Сохранить новости».")};
+const newsData=()=>[...$("newsrows").children].map(c=>{const i=c.querySelectorAll("input,select,textarea");return{t:i[0].value.trim(),x:i[1].value.trim(),c:i[2].value,d:i[3].value,u:i[4].value.trim(),l:i[5].value.trim()}});
+
+// баланс
+const lines=id=>$(id).value.split("\n").map(s=>s.trim()).filter(Boolean);
+function balFill(o){$("bt").value=o.t||"";$("bd").value=o.d||"";$("bu").value=o.u||"";$("bl").value=o.l||"";$("bup").value=(o.up||[]).join("\n");$("bdown").value=(o.down||[]).join("\n");$("bch").value=(o.change||[]).join("\n");$("bit").value=(o.items||[]).join("\n")}
+$("balbase").onclick=()=>{balFill(site.balance||DEF_BAL);say("Загружено. Измени и нажми «Сохранить баланс».")};
+const balData=()=>({t:$("bt").value.trim(),d:$("bd").value.trim(),u:$("bu").value.trim(),l:$("bl").value.trim(),up:lines("bup"),down:lines("bdown"),change:lines("bch"),items:lines("bit")});
+
+// сохранение
+async function save(what,data,okText){try{const r=await api({action:"save",what,data});
+if(r.ok){say(okText);site=(await (await api({action:"get"})).json()).site||site;await loadLog()}else say(r.status==400?"Проверь поля: заголовки, даты, ссылки (только https), длину текста.":r.status==401?"Вход устарел. Войди на сайте ещё раз.":`Ошибка (код ${r.status}).`)}catch{say("Нет связи с сервером.")}}
+function reset(btn,what,text){$(btn).onclick=()=>{if(ask!=btn){ask=btn;return say("Нажми ещё раз для подтверждения: будет возвращено стандартное содержимое сайта.")}ask=null;save(what,null,text)}}
+$("topsave").onclick=()=>save("top",topData(),"Топ сохранён. Он появится на сайте сразу после обновления страницы.");
+$("newssave").onclick=()=>save("news",newsData(),"Новости сохранены.");
+$("balsave").onclick=()=>save("balance",balData(),"Баланс сохранён.");
+reset("topreset","top","Топ возвращён к файлу top.txt.");reset("newsreset","news","Новости возвращены к стандартным.");reset("balreset","balance","Баланс возвращён к стандартному.");
+
+// служебное
+async function loadLog(){const j=await (await api({action:"get"})).json();$("log").replaceChildren(...(j.log||[]).slice(0,15).map(l=>mk("li",{textContent:new Date(l.t).toLocaleString("ru")+": "+l.w})))}
+$("alert").onclick=async()=>{try{const r=await api({action:"testalert"});say(r.ok&&await r.text()=="ok"?"Сообщение отправлено, проверь Telegram.":"Не отправилось. Открой бота в Telegram и нажми Start, потом повтори.")}catch{say("Нет связи с сервером.")}};
+$("bk").onclick=async()=>{try{const r=await api({action:"backup"});const j=r.ok?await r.json():null;if(!j)return say("Копий пока нет. Первая появится после ближайшей ночи.");
+const a=mk("a",{href:URL.createObjectURL(new Blob([JSON.stringify(j.data,null,2)],{type:"application/json"})),download:j.name.replace(":","-")+".json"});document.body.append(a);a.click();a.remove();say("Копия скачана: "+j.name+". В ней личные данные, не публикуй её.")}catch{say("Нет связи с сервером.")}};
+
+// вход
+(async()=>{let s=null;try{s=JSON.parse(localStorage.getItem("los_session")||"null")}catch{}
+if(!s?.t){$("who").textContent="Ты не вошёл.";return $("nologin").hidden=false}
+tok=s.t;
+try{const w=await api({action:"whoami"});if(w.status==401){$("who").textContent="Вход устарел.";return $("nologin").hidden=false}
+const j=await w.json();
+if(!j.admin){$("who").textContent="";$("denied").hidden=false;$("deniedtxt").textContent=j.id?"Этот аккаунт не администратор. Твой Telegram ID: "+j.id+(j.id?"":""):"Нужен новый вход: выйди на сайте и войди через Telegram ещё раз.";return}
+$("who").textContent="Ты вошёл как администратор.";$("app").hidden=false;$("p-top").hidden=false;
+site=(await (await api({action:"get"})).json()).site||{};
+topRows(site.top||[]);newsCards(site.news||[]);balFill(site.balance||{});await loadLog();
+}catch{$("who").textContent="Нет связи с сервером."}})();
+</script></body></html>
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Конфиденциальность Land of Squad</title>
+<style>
+:root{color-scheme:dark;--bg:#090B19;--card:#191E38;--gold:#D9B66D;--blue:#55CFFF;--fg:#F5F2FF;--mute:#A5A8C0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:0 max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+.w{max-width:720px;margin:0 auto}h1{font:700 2rem Georgia,serif;color:var(--gold);margin:28px 0 6px}h2{font-size:1.2rem;color:var(--gold);margin:26px 0 6px}
+p,li{color:#d8d9ea}a{color:var(--blue)}.m{color:var(--mute)}
+</style></head><body><div class="w">
+<h1>Конфиденциальность</h1>
+<p class="m">Обновлено 6 декабря 2026. Land of Squad: неофициальный фан-проект игроков Mobile Legends: Bang Bang.</p>
+<h2>Какие данные мы получаем</h2>
+<ul><li><b>Анкета.</b> Ник, игровой ID, роль, ранг и @username. Бот публикует её в Telegram-группе, где её видят участники группы. Решаешь ты: если не отправляешь анкету, ничего не публикуется.</li>
+<li><b>Профиль.</b> Только если ты нажал «Сохранить профиль»: номер аккаунта Telegram, ник, игровой ID, роль, ранг и @username из входа Telegram.</li>
+<li><b>Вход.</b> Через Telegram мы получаем имя, @username и номер аккаунта. Пароль и телефон мы не просим и не храним.</li>
+<li><b>Сессия.</b> Чтобы не входить каждый раз, в твоём браузере хранится ключ входа на 30 дней. Кнопки «Выйти» и «Выйти везде» его отзывают.</li>
+<li><b>Защита от спама.</b> Проверка «я не робот» от Cloudflare Turnstile. Для защиты бот временно считает количество отправок с одного адреса.</li></ul>
+<h2>Где хранятся данные</h2>
+<p>В сервисе Cloudflare (база Workers KV). Раз в сутки делается резервная копия, она хранится 8 дней и затем удаляется. Доступ к данным есть только у администратора сайта.</p>
+<h2>Зачем</h2>
+<p>Чтобы публиковать твою анкету, заполнять её автоматически и защищать сайт от спама. Данные не продаются и не передаются рекламным сетям. Сайт не использует аналитику и рекламные трекеры.</p>
+<h2>Твои права</h2>
+<ul><li><b>Скачать данные:</b> раздел «Профиль», кнопка «Скачать мои данные».</li>
+<li><b>Удалить данные:</b> кнопка «Удалить профиль» стирает запись сразу. Из резервных копий она исчезает за 8 дней.</li>
+<li><b>Убрать анкету из группы:</b> напиши администратору в <a href="https://t.me/landofsquad">Telegram-группе</a>.</li></ul>
+<h2>Вопросы</h2>
+<p>Пиши в <a href="https://t.me/landofsquad">Telegram-группу Land of Squad</a>.</p>
+<p><a href="./">Вернуться на сайт</a></p>
+</div></body></html>
