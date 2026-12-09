@@ -2,6 +2,8 @@
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<script>if(top!==self){window.stop();document.documentElement.innerHTML="<body style='background:#090B19;color:#F5F2FF;padding:24px'>Blocked</body>"}</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://landofsquad-bot.landofsquad.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Land of Squad: админка</title>
 <style>
@@ -143,6 +145,7 @@ if(!s?.t){$("who").textContent="Ты не вошёл.";return $("nologin").hidde
 tok=s.t;
 try{const w=await api({action:"whoami"});if(w.status==401){$("who").textContent="Вход устарел.";return $("nologin").hidden=false}
 const j=await w.json();
+if(j.stale){$("who").textContent="Вход старше суток.";$("denied").hidden=false;$("deniedtxt").textContent="Из соображений безопасности админка просит свежий вход. Выйди на сайте (раздел «Профиль») и войди через Telegram заново, потом открой админку.";return}
 if(!j.admin){$("who").textContent="";$("denied").hidden=false;$("deniedtxt").textContent=j.id?"Этот аккаунт не администратор. Твой Telegram ID: "+j.id+(j.id?"":""):"Нужен новый вход: выйди на сайте и войди через Telegram ещё раз.";return}
 $("who").textContent="Ты вошёл как администратор.";$("app").hidden=false;$("p-top").hidden=false;
 site=(await (await api({action:"get"})).json()).site||{};
