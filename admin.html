@@ -45,8 +45,13 @@ ul{padding-left:18px;margin:6px 0}li{margin:3px 0;color:var(--mute)}
 <label for="bup">Усиления</label><textarea id="bup"></textarea><label for="bdown">Ослабления</label><textarea id="bdown"></textarea>
 <label for="bch">Изменения героев</label><textarea id="bch"></textarea><label for="bit">Предметы, талант, заклинание</label><textarea id="bit"></textarea>
 <div class="row"><button type="button" id="balbase">Взять за основу текущий</button><button type="button" class="pri" id="balsave">Сохранить баланс</button><button type="button" id="balreset">Вернуть стандартный</button></div></section>
+<section id="p-ev" class="panel" hidden><h2>События (до 40)</h2><p>Прошедшие события на сайте скрываются сами.</p><div id="evrows"></div>
+<div class="row"><button type="button" id="evadd">Добавить событие</button><button type="button" class="pri" id="evsave">Сохранить события</button><button type="button" id="evreset">Убрать все</button></div></section>
+<section id="p-her" class="panel" hidden><h2>Справочник героев (до 160)</h2><p>Одна строка: <b>Имя | Класс | заметка</b>. Классы: Танк, Боец, Ассасин, Маг, Стрелок, Поддержка. Заметку можно не писать.</p><textarea id="herta" style="min-height:300px" spellcheck="false"></textarea>
+<div class="row"><button type="button" id="herbase">Взять за основу героев из патча</button><button type="button" class="pri" id="hersave">Сохранить справочник</button><button type="button" id="herreset">Убрать все</button></div></section>
 <section id="p-sys" class="panel" hidden><h2>Служебное</h2>
 <div class="row"><button type="button" id="alert">Проверить оповещения</button><button type="button" id="bk">Скачать последнюю копию данных</button></div>
+<h2 style="margin-top:18px">Анкеты на доске «Ищу команду»</h2><ul id="lfg"></ul>
 <h2 style="margin-top:18px">Журнал изменений</h2><ul id="log"></ul></section>
 <p class="st" id="st" role="status"></p>
 </div></div>
@@ -70,7 +75,7 @@ const field=(label,input)=>{const id="f"+Math.random().toString(36).slice(2);inp
 const inp=(v,ph,max)=>mk("input",{value:v||"",placeholder:ph||"",maxLength:max||100});
 
 // вкладки
-const TABS=[["p-top","Топ"],["p-news","Новости"],["p-bal","Баланс"],["p-sys","Служебное"]];
+const TABS=[["p-top","Топ"],["p-news","Новости"],["p-bal","Баланс"],["p-ev","События"],["p-her","Герои"],["p-sys","Служебное"]];
 TABS.forEach(([id,t],i)=>{const b=mk("button",{type:"button",textContent:t});b.setAttribute("aria-pressed",!i);b.onclick=()=>{[...$("tabs").children].forEach(x=>x.setAttribute("aria-pressed",x==b));TABS.forEach(([p])=>$(p).hidden=p!=id);say("")};$("tabs").append(b)});
 
 // топ
@@ -107,6 +112,25 @@ $("newssave").onclick=()=>save("news",newsData(),"Новости сохране�
 $("balsave").onclick=()=>save("balance",balData(),"Баланс сохранён.");
 reset("topreset","top","Топ возвращён к файлу top.txt.");reset("newsreset","news","Новости возвращены к стандартным.");reset("balreset","balance","Баланс возвращён к стандартному.");
 
+
+// события
+function evCard(n={}){const c=mk("div",{className:"panel"});const x=mk("textarea",{value:n.x||"",maxLength:200});x.style.minHeight="70px";
+const del=mk("button",{type:"button",textContent:"Удалить событие"});del.onclick=()=>c.remove();
+c.append(field("Название",inp(n.t,"",70)),field("Дата начала",mk("input",{type:"date",value:n.d||""})),field("Дата конца (если событие длится несколько дней)",mk("input",{type:"date",value:n.e||""})),field("Описание",x),field("Ссылка (https, по желанию)",inp(n.u,"https://",300)),field("Название источника",inp(n.l,"",40)),mk("div",{className:"row"},[del]));return c}
+$("evadd").onclick=()=>{if($("evrows").children.length<40)$("evrows").prepend(evCard())};
+const evData=()=>[...$("evrows").children].map(c=>{const i=c.querySelectorAll("input,textarea");return{t:i[0].value.trim(),d:i[1].value,e:i[2].value,x:i[3].value.trim(),u:i[4].value.trim(),l:i[5].value.trim()}});
+$("evsave").onclick=()=>save("events",evData(),"События сохранены.");
+$("evreset").onclick=()=>{if(ask!="evreset"){ask="evreset";return say("Нажми ещё раз: все события будут убраны с сайта.")}ask=null;save("events",null,"События убраны.")};
+// герои
+const CLS=["Танк","Боец","Ассасин","Маг","Стрелок","Поддержка"];
+const DEF_HER=[["Xavier","Маг","Патч 2.2.23: урон Mystic Field вырос примерно вдвое, Mystic Barrier больше не бьёт напрямую."],["Lunox","Маг","Патч 2.2.23: новые бонусы пассивки; базовый урон ульты ниже, но он сильнее растёт."],["Freya","Боец","Патч 2.2.23: лечится за счёт Sacred Orb, перезарядка ульты дольше."],["Aldous","Боец","Патч 2.2.23: у 2 навыка перезарядка 8 секунд и больше снижения урона."],["Kaja","Поддержка","Патч 2.2.23: дольше держится Soaring, ульта чуть медленнее."],["Melissa","Стрелок","Патч 2.2.23: частично вернули передачу урона у Muddle."],["Gloo","Танк","Патч 2.2.23: короче обездвиживание 1 навыка, меньше урон взрыва."],["Masha","Боец","Патч 2.2.23: меньше урон от Wound и восстановление, 2 навык замедляет."],["Atlas","Танк","Патч 2.2.23: короче Frigid Breath и реже заморозка, но больше защиты."],["Popol and Kupa","Стрелок","Патч 2.2.23: переработка, Popol может ездить на Kupa."],["Lukas","Боец","Патч 2.2.23: больше здоровья и защиты, изменён рост урона Pulverize."],["Karrie","Стрелок","Патч 2.2.23: 1 навык слабее, ульта сильнее."],["Kagura","Маг","Патч 2.2.23: понятнее индикатор зонтика."],["Uranus","Танк","Патч 2.2.23: урон по области от базовой атаки стал магическим."]];
+const herLine=h=>[h.n||h[0],h.c||h[1],h.t||h[2]||""].join(" | ");
+$("herbase").onclick=()=>{$("herta").value=(site.heroes?.length?site.heroes:DEF_HER).map(herLine).join("\n");say("Загружено. Проверь классы героев в игре и нажми «Сохранить справочник».")};
+$("hersave").onclick=()=>{const out=[];for(const ln of $("herta").value.split("\n").map(x=>x.trim()).filter(Boolean)){const p=ln.split("|").map(x=>x.trim());if(!p[0]||!CLS.includes(p[1]))return say("Строка не подходит: "+ln.slice(0,50)+". Нужно: Имя | Класс | заметка. Класс из списка.");out.push({n:p[0],c:p[1],t:p.slice(2).join(" | ")})}save("heroes",out,"Справочник сохранён.")};
+$("herreset").onclick=()=>{if(ask!="herreset"){ask="herreset";return say("Нажми ещё раз: справочник будет убран с сайта.")}ask=null;save("heroes",null,"Справочник убран.")};
+// доска
+async function loadLfg(){const r=await api({action:"lfg"});const l=r.ok?await r.json():[];
+$("lfg").replaceChildren(...(l.length?l.map(x=>{const li=mk("li",{textContent:`${x.n} (@${x.u}), ${x.r}, ${x.k}${x.x?`, жалоб: ${x.x}`:""} `});const b=mk("button",{type:"button",textContent:"Удалить"});b.style.minHeight="36px";b.onclick=async()=>{await api({action:"lfgdel",id:x.id});loadLfg()};li.append(b);return li}):[mk("li",{textContent:"Сейчас пусто."})]))}
 // служебное
 async function loadLog(){const j=await (await api({action:"get"})).json();$("log").replaceChildren(...(j.log||[]).slice(0,15).map(l=>mk("li",{textContent:new Date(l.t).toLocaleString("ru")+": "+l.w})))}
 $("alert").onclick=async()=>{try{const r=await api({action:"testalert"});say(r.ok&&await r.text()=="ok"?"Сообщение отправлено, проверь Telegram.":"Не отправилось. Открой бота в Telegram и нажми Start, потом повтори.")}catch{say("Нет связи с сервером.")}};
@@ -122,37 +146,6 @@ const j=await w.json();
 if(!j.admin){$("who").textContent="";$("denied").hidden=false;$("deniedtxt").textContent=j.id?"Этот аккаунт не администратор. Твой Telegram ID: "+j.id+(j.id?"":""):"Нужен новый вход: выйди на сайте и войди через Telegram ещё раз.";return}
 $("who").textContent="Ты вошёл как администратор.";$("app").hidden=false;$("p-top").hidden=false;
 site=(await (await api({action:"get"})).json()).site||{};
-topRows(site.top||[]);newsCards(site.news||[]);balFill(site.balance||{});await loadLog();
+topRows(site.top||[]);newsCards(site.news||[]);balFill(site.balance||{});$("evrows").replaceChildren(...(site.events||[]).map(evCard));$("herta").value=(site.heroes||[]).map(herLine).join("\n");await loadLfg();await loadLog();
 }catch{$("who").textContent="Нет связи с сервером."}})();
 </script></body></html>
-<!doctype html>
-<html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>Конфиденциальность Land of Squad</title>
-<style>
-:root{color-scheme:dark;--bg:#090B19;--card:#191E38;--gold:#D9B66D;--blue:#55CFFF;--fg:#F5F2FF;--mute:#A5A8C0}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:0 max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
-.w{max-width:720px;margin:0 auto}h1{font:700 2rem Georgia,serif;color:var(--gold);margin:28px 0 6px}h2{font-size:1.2rem;color:var(--gold);margin:26px 0 6px}
-p,li{color:#d8d9ea}a{color:var(--blue)}.m{color:var(--mute)}
-</style></head><body><div class="w">
-<h1>Конфиденциальность</h1>
-<p class="m">Обновлено 6 декабря 2026. Land of Squad: неофициальный фан-проект игроков Mobile Legends: Bang Bang.</p>
-<h2>Какие данные мы получаем</h2>
-<ul><li><b>Анкета.</b> Ник, игровой ID, роль, ранг и @username. Бот публикует её в Telegram-группе, где её видят участники группы. Решаешь ты: если не отправляешь анкету, ничего не публикуется.</li>
-<li><b>Профиль.</b> Только если ты нажал «Сохранить профиль»: номер аккаунта Telegram, ник, игровой ID, роль, ранг и @username из входа Telegram.</li>
-<li><b>Вход.</b> Через Telegram мы получаем имя, @username и номер аккаунта. Пароль и телефон мы не просим и не храним.</li>
-<li><b>Сессия.</b> Чтобы не входить каждый раз, в твоём браузере хранится ключ входа на 30 дней. Кнопки «Выйти» и «Выйти везде» его отзывают.</li>
-<li><b>Защита от спама.</b> Проверка «я не робот» от Cloudflare Turnstile. Для защиты бот временно считает количество отправок с одного адреса.</li></ul>
-<h2>Где хранятся данные</h2>
-<p>В сервисе Cloudflare (база Workers KV). Раз в сутки делается резервная копия, она хранится 8 дней и затем удаляется. Доступ к данным есть только у администратора сайта.</p>
-<h2>Зачем</h2>
-<p>Чтобы публиковать твою анкету, заполнять её автоматически и защищать сайт от спама. Данные не продаются и не передаются рекламным сетям. Сайт не использует аналитику и рекламные трекеры.</p>
-<h2>Твои права</h2>
-<ul><li><b>Скачать данные:</b> раздел «Профиль», кнопка «Скачать мои данные».</li>
-<li><b>Удалить данные:</b> кнопка «Удалить профиль» стирает запись сразу. Из резервных копий она исчезает за 8 дней.</li>
-<li><b>Убрать анкету из группы:</b> напиши администратору в <a href="https://t.me/landofsquad">Telegram-группе</a>.</li></ul>
-<h2>Вопросы</h2>
-<p>Пиши в <a href="https://t.me/landofsquad">Telegram-группу Land of Squad</a>.</p>
-<p><a href="./">Вернуться на сайт</a></p>
-</div></body></html>
