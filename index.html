@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://landofsquad-bot.landofsquad.workers.dev https://challenges.cloudflare.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://challenges.cloudflare.com https://telegram.org; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://landofsquad-bot.landofsquad.workers.dev https://challenges.cloudflare.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="theme-color" content="#090B19">
 <title>Land of Squad</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -76,9 +76,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:.95rem var(--t);margin:0}
 .place{display:grid;place-items:center;width:46px;height:46px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--m);color:#12132a;font:800 1.1rem var(--t)}
 .who{overflow-wrap:anywhere;font-weight:800}.who small{display:block;color:var(--m);font-weight:600}#top li:not(.p1):not(.p2):not(.p3) small{color:var(--mute)}
 .pts{text-align:right;font:800 1.25rem var(--t);font-variant-numeric:tabular-nums}.pts small{display:block;font:600 .72rem var(--t);color:var(--mute)}
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-.filters button{min-height:44px;padding:8px 16px;border-radius:30px;border:1px solid #3a416b;background:var(--bg2);color:var(--fg);font:600 .9rem var(--t);cursor:pointer}
-.filters button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1d1503}
+.filters,.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.filters button,.chips button,.chips select{min-height:44px;padding:8px 16px;border-radius:30px;border:1px solid #3a416b;background:var(--bg2);color:var(--fg);font:600 .9rem var(--t);cursor:pointer}
+.filters button[aria-pressed="true"],.chips button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1d1503}
 .news{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .news article{padding:0;overflow:hidden;transition:transform .2s,box-shadow .2s}.news article:hover{transform:translateY(-4px);box-shadow:0 10px 30px rgba(118,85,200,.35)}
 .news article>svg{display:block;width:100%;height:auto}.news .b{padding:16px}.news p{color:var(--mute);margin:8px 0}
@@ -90,10 +90,11 @@ footer{padding-block:40px;color:var(--mute);font-size:.85rem}
 @media(min-width:760px){.cols{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.pick{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.hero .w{padding-top:260px}.hero>svg{left:50%;width:600px;transform:translateX(-50%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}}
 @media(min-width:960px){.top nav{display:flex}.tabs,.sheet{display:none}body{padding-bottom:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before{animation:none!important;transition:none!important}}
+.boardlist,.hlist{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}.boardlist .panel,.hlist .panel{display:grid;gap:6px;align-content:start}.boardlist h3,.hlist h3{margin:0}.tg2{color:var(--mute);font-size:.9rem}.ev{display:grid;gap:4px}.ev time{color:var(--blue);font-weight:700}.chips select{padding:8px 12px;min-height:44px}.search{margin-bottom:12px}
 </style>
 </head>
 <body>
-<header class="top"><div class="w"><a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1 30 8v16L16 31 2 24V8Z" fill="#191E38" stroke="#D9B66D" stroke-width="1.5"/><path d="M8 24 24 8M8 20V8h12M12 24h12V12" fill="none" stroke="#55CFFF" stroke-width="1.6"/><circle cx="16" cy="16" r="3" fill="#D9B66D"/></svg>Land of Squad</a><nav aria-label="Разделы"><a href="#home">Главная</a><a href="#team">Найти команду</a><a href="#players">Игроки</a><a href="#rating">Рейтинг</a><a href="#news">Новости</a><a href="#guides">Гайды</a><a href="#tg">Сообщество</a><a href="#profile">Профиль</a></nav></div></header>
+<header class="top"><div class="w"><a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1 30 8v16L16 31 2 24V8Z" fill="#191E38" stroke="#D9B66D" stroke-width="1.5"/><path d="M8 24 24 8M8 20V8h12M12 24h12V12" fill="none" stroke="#55CFFF" stroke-width="1.6"/><circle cx="16" cy="16" r="3" fill="#D9B66D"/></svg>Land of Squad</a><nav aria-label="Разделы"><a href="#home">Главная</a><a href="#team">Найти команду</a><a href="#players">Ищу команду</a><a href="#events">События</a><a href="#heroes">Герои</a><a href="#rating">Рейтинг</a><a href="#news">Новости</a><a href="#guides">Гайды</a><a href="#tg">Сообщество</a><a href="#profile">Профиль</a></nav></div></header>
 <main>
 <div class="hero" id="home"><svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
 <defs><radialGradient id="sky" cx="50%" cy="22%" r="75%"><stop offset="0" stop-color="#3b2d78"/><stop offset=".55" stop-color="#151a3a"/><stop offset="1" stop-color="#090B19"/></radialGradient>
@@ -118,16 +119,23 @@ footer{padding-block:40px;color:var(--mute);font-size:.85rem}
 <label>Telegram username (по желанию)<input id="tgu" maxlength="33" placeholder="@username" autocapitalize="off" autocomplete="off"></label></div>
 <div><div class="hero-card" id="vcard"><div class="kicker">Так тебя увидят в группе</div><h3 id="v-nick">Безымянный герой</h3><dl><dt>Игровой ID</dt><dd id="v-gid">—</dd><dt>Telegram</dt><dd id="v-tg">—</dd><dt>Роль</dt><dd id="v-role">—</dd><dt>Ранг</dt><dd id="v-rank">—</dd></dl></div>
 <p class="status" id="st" role="status">Сначала вступи в группу. Всё, что в анкете, увидят её участники.</p>
+<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input type="checkbox" id="onboard" style="width:24px;height:24px;margin-top:2px" disabled><span>Показать мою анкету на сайте на 48 часов (без игрового ID). Нужен вход через Telegram. <small id="boardhint"></small></span></label>
 <div id="cf" style="margin:10px 0;min-height:65px"></div>
 <div class="row"><button class="btn" id="send" type="button">Отправить в Telegram</button><button class="btn alt" id="copy" type="button">Скопировать анкету</button></div>
 <details id="raw" style="margin-top:12px"><summary>Текст анкеты</summary><pre id="msg"></pre></details></div></div></section>
 <section id="profile"><h2>Профиль героя</h2><p class="lead">Войди через Telegram, и анкета будет заполняться сама. Вход запоминается на 30 дней. Пароль и телефон мы не получаем.</p>
 <button class="btn" id="login" type="button">Войти через Telegram</button>
 <div id="me" hidden><p id="hello"></p><div class="cols"><div class="hero-card" id="pcard"><div class="kicker">Сохранено в профиле. Видишь только ты</div><h3 id="p-nick">Безымянный герой</h3><dl><dt>Игровой ID</dt><dd id="p-gid">—</dd><dt>Telegram</dt><dd id="p-tg">—</dd><dt>Роль</dt><dd id="p-role">—</dd><dt>Ранг</dt><dd id="p-rank">—</dd></dl></div>
-<div class="panel"><p class="note">Чтобы изменить данные, поправь анкету и нажми «Сохранить профиль».</p><div class="row"><a class="btn alt" href="#team">Изменить анкету</a><button class="btn" id="save" type="button">Сохранить профиль</button><button class="btn alt" id="exp" type="button">Скачать мои данные</button><button class="btn alt" id="del" type="button">Удалить профиль</button></div><div class="row" style="margin-top:10px"><button class="btn alt" id="out" type="button">Выйти</button><button class="btn alt" id="outall" type="button">Выйти везде</button></div></div></div></div>
+<div class="panel"><p class="note">Чтобы изменить данные, поправь анкету и нажми «Сохранить профиль».</p><div class="row"><a class="btn alt" href="#team">Изменить анкету</a><button class="btn" id="save" type="button">Сохранить профиль</button><button class="btn alt" id="exp" type="button">Скачать мои данные</button><button class="btn alt" id="del" type="button">Удалить профиль</button></div><div class="row" style="margin-top:10px"><button class="btn alt" id="out" type="button">Выйти</button><button class="btn alt" id="outall" type="button">Выйти везде</button><button class="btn alt" id="unboard" type="button">Убрать мою анкету с сайта</button></div></div></div></div>
 <p class="status" id="pst" role="status"></p>
 <details><summary>Какие данные мы храним</summary><p>Только после нажатия «Сохранить профиль»: номер аккаунта от Telegram, игровой ник, игровой ID, роль, ранг и @username, если ты его указал. Данные лежат в сервисе Cloudflare и нужны для заполнения анкеты. Кнопка «Удалить профиль» стирает запись, «Скачать мои данные» выдаёт её файлом. <a href="privacy.html">Подробнее о данных</a>.</p></details></section>
-<section id="players"><h2>Игроки</h2><div class="panel"><h3>Зал героев пока закрыт</h3><p class="lead">Профили других игроков на сайте не показываются. Анкеты тех, кто ищет команду, смотри в нашей группе.</p><a class="btn alt" href="#tg">Перейти к сообществу</a></div></section>
+<section id="players"><h2>Ищу команду</h2><p class="lead">Анкеты игроков, которые сами разрешили показать себя на сайте. Каждая живёт 48 часов. Игровой ID здесь не виден.</p>
+<div class="chips"><select id="brole" aria-label="Роль"><option value="">Все роли</option></select></div>
+<div class="boardlist" id="board"></div><p class="panel" id="boardnote">Пока никто не опубликовал анкету. Стань первым: войди через Telegram и поставь галочку в форме.</p></section>
+<section id="events"><h2>События</h2><p class="lead">Даты игры и сообщества. Всё сверяй в самой игре.</p><div class="hlist" id="evlist"></div><p class="panel" id="evnote">События скоро появятся.</p></section>
+<section id="heroes"><h2>Справочник героев</h2><p class="lead">Класс героя и что с ним происходило в последних патчах.</p>
+<input class="search" id="hq" type="search" placeholder="Найти героя" autocomplete="off" aria-label="Найти героя"><div class="chips" id="hf"></div>
+<div class="hlist" id="hlist"></div><p class="panel" id="hnote">Справочник скоро появится.</p></section>
 <section id="rating"><h2>Рейтинг</h2><p class="lead">Лучшие игроки сообщества. При равных очках место общее.</p><p class="panel" id="topnote">Топ скоро появится.</p><ol id="top" hidden></ol></section>
 <section id="news"><h2>Новости</h2><p class="lead">Обновлено 5 декабря 2026.</p><div class="filters" data-for="newslist"></div><div class="news" id="newslist"><article class="panel" data-c="События"><svg viewBox="0 0 320 130" aria-hidden="true"><rect width="320" height="130" fill="#11152A"/><circle cx="160" cy="65" r="75" fill="#55CFFF" opacity=".22"/><path d="M0 130 50 74l30 30 30-22 30 48ZM190 130l40-52 24 26 28-34 38 60Z" fill="#232849"/><g fill="none" stroke="#D9B66D" stroke-width="2.5" stroke-linejoin="round"><path d="M160 20l12 29 31 3-24 20 8 31-27-17-27 17 8-31-24-20 31-3Z"/><circle cx="160" cy="65" r="52" stroke-dasharray="3 8"/></g></svg><div class="b"><div class="meta"><span>События</span><time datetime="2026-12-04">4 декабря 2026</time></div><h3>Friend Fest и «Аватар: Легенда об Аанге»</h3><p>Коллаборация стартовала 4 декабря. Заявлены образы Aang для Zilong и Katara для Kadita. Условия получения смотри в игре.</p><a href="https://gamingonphone.com/news/mobile-legends-bang-bang-december-2026-leaks-upcoming-new-skins-events-and-more/" target="_blank" rel="noopener">Источник: GamingonPhone</a></div></article><article class="panel" data-c="Слухи"><svg viewBox="0 0 320 130" aria-hidden="true"><rect width="320" height="130" fill="#11152A"/><circle cx="160" cy="65" r="75" fill="#7655C8" opacity=".22"/><path d="M0 130 50 74l30 30 30-22 30 48ZM190 130l40-52 24 26 28-34 38 60Z" fill="#232849"/><g fill="none" stroke="#D9B66D" stroke-width="2.5" stroke-linejoin="round"><path d="M120 65s16-30 40-30 40 30 40 30-16 30-40 30-40-30-40-30Z"/><circle cx="160" cy="65" r="13"/><path d="M160 14v10M116 28l8 9M204 28l-8 9"/></g></svg><div class="b"><div class="meta"><span>Слухи</span><time datetime="2026-11-30">30 ноября 2026</time></div><h3>Новые образы декабря</h3><p>По утечкам, ждём Starlight-образ Suyou и коллекционный образ Lylia. Точных дат в источнике нет.</p><a href="https://gamingonphone.com/news/mobile-legends-bang-bang-december-2026-leaks-upcoming-new-skins-events-and-more/" target="_blank" rel="noopener">Источник: GamingonPhone</a></div></article><article class="panel" data-c="Обновления"><svg viewBox="0 0 320 130" aria-hidden="true"><rect width="320" height="130" fill="#11152A"/><circle cx="160" cy="65" r="75" fill="#D9B66D" opacity=".22"/><path d="M0 130 50 74l30 30 30-22 30 48ZM190 130l40-52 24 26 28-34 38 60Z" fill="#232849"/><g fill="none" stroke="#D9B66D" stroke-width="2.5" stroke-linejoin="round"><path d="M160 22l34 12v28c0 22-16 34-34 42-18-8-34-20-34-42V34Z"/><path d="M160 84V46m-14 14 14-14 14 14"/></g></svg><div class="b"><div class="meta"><span>Обновления</span><time datetime="2026-11-11">11 ноября 2026</time></div><h3>Патч 2.2.23</h3><p>Переработка Popol и Kupa, изменения героев и предметов. Подробности в разделе баланса ниже.</p><a href="https://timesaver.gg/blog/mlbb-patch-notes" target="_blank" rel="noopener">Источник: timesaver.gg</a></div></article><article class="panel" data-c="Киберспорт"><svg viewBox="0 0 320 130" aria-hidden="true"><rect width="320" height="130" fill="#11152A"/><circle cx="160" cy="65" r="75" fill="#cd8a55" opacity=".22"/><path d="M0 130 50 74l30 30 30-22 30 48ZM190 130l40-52 24 26 28-34 38 60Z" fill="#232849"/><g fill="none" stroke="#D9B66D" stroke-width="2.5" stroke-linejoin="round"><path d="M138 28h44v22c0 16-10 27-22 27s-22-11-22-27ZM138 36h-16c0 16 8 23 18 24m42-24h16c0 16-8 23-18 24M160 77v18m-20 8h40l-6-8h-28Z"/></g></svg><div class="b"><div class="meta"><span>Киберспорт</span><time datetime="2026-01-25">25 января 2026</time></div><h3>M8 пройдёт в Турции</h3><p>Чемпионат мира M8 запланирован на январь 2027 года.</p><a href="https://www.gmanetwork.com/news/sports/othersports/974093/m8-world-championship-to-be-hosted-by-turkey-as-mlbb-unveils-roadmap/story/" target="_blank" rel="noopener">Источник: GMA News</a></div></article></div></section>
 <section id="balance"><h2>Баланс: патч 2.2.23</h2><p class="lead">Оригинальный сервер, 11 ноября 2026. <a href="https://timesaver.gg/blog/mlbb-patch-notes" target="_blank" rel="noopener">Источник: timesaver.gg</a></p><details open><summary>Усиления героев ▲</summary><ul><li><b>Xavier:</b> урон Mystic Field вырос примерно вдвое, Mystic Barrier больше не бьёт напрямую, 1 и 2 навыки отзывчивее</li><li><b>Lunox:</b> новые бонусы пассивки; базовый урон ульты ниже, но он сильнее растёт</li><li><b>Freya:</b> лечится за счёт Sacred Orb; лечение от базовых атак в ульте убрано, перезарядка ульты дольше</li><li><b>Aldous:</b> 2 навык: перезарядка 8 секунд и больше снижения урона</li><li><b>Kaja:</b> дольше держится Soaring и лучше повороты, ульта чуть медленнее</li><li><b>Melissa:</b> частично вернули передачу урона у Muddle</li></ul></details>
@@ -141,7 +149,7 @@ footer{padding-block:40px;color:var(--mute);font-size:.85rem}
 <details><summary>О проекте</summary><p>Land of Squad — фан-сообщество игроков Mobile Legends: Bang Bang.</p></details></section>
 </div></main>
 <footer class="w">Неофициальный фан-проект. Не связан с Moonton. Mobile Legends: Bang Bang принадлежит правообладателю. <a href="privacy.html">Конфиденциальность</a></footer>
-<div class="panel sheet" id="sheet" hidden><a href="#home">Главная</a><a href="#team">Найти команду</a><a href="#players">Игроки</a><a href="#rating">Рейтинг</a><a href="#news">Новости</a><a href="#guides">Гайды</a><a href="#tg">Сообщество</a><a href="#profile">Профиль</a></div>
+<div class="panel sheet" id="sheet" hidden><a href="#home">Главная</a><a href="#team">Найти команду</a><a href="#players">Ищу команду</a><a href="#events">События</a><a href="#heroes">Герои</a><a href="#rating">Рейтинг</a><a href="#news">Новости</a><a href="#guides">Гайды</a><a href="#tg">Сообщество</a><a href="#profile">Профиль</a></div>
 <nav class="tabs" aria-label="Нижнее меню"><a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M6 10v10h12V10"/></svg>Главная</a><a href="#team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20c0-4 3-6 6-6s6 2 6 6M17 8v6M14 11h6"/></svg>Команда</a><a href="#rating"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0ZM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v5M8 20h8"/></svg>Рейтинг</a><a href="#news"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5ZM8 8h8M8 12h8M8 16h5"/></svg>Новости</a><button type="button" id="more" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>Меню</button></nav>
 <script>
 const TELEGRAM="https://t.me/landofsquad";
@@ -185,9 +193,30 @@ const lead=el("p","lead",o.d?o.d+". ":"");if(o.u){const l=el("a","",o.l?"Ист�
 [["up","Усиления героев ▲"],["down","Ослабления героев ▼"],["change","Изменения героев ◆"],["items","Предметы, талант и заклинание"]].forEach(([k,title],i)=>{
 if(!o[k]?.length)return;const d=el("details");if(!i)d.open=true;d.append(el("summary","",title));const ul=el("ul");
 o[k].forEach(line=>{const li=el("li"),j=line.indexOf(":");if(j>0&&j<40){li.append(el("b","",line.slice(0,j+1)),document.createTextNode(line.slice(j+1)))}else li.textContent=line;ul.append(li)});d.append(ul);sec.append(d)})}
+
+const ROLES5=["Лесник","Мид","Линия опыта","Линия золота","Роум"];ROLES5.forEach(r=>$("brole").append(new Option(r,r)));
+let boardData=[];
+function drawBoard(){const l=boardData.filter(x=>!$("brole").value||x.r==$("brole").value);$("board").replaceChildren();$("boardnote").hidden=!!l.length;
+$("boardnote").textContent=boardData.length?"По этой роли анкет нет.":"Пока никто не опубликовал анкету. Стань первым: войди через Telegram и поставь галочку в форме.";
+l.forEach(x=>{const c=el("article","panel");c.append(el("h3","",x.n),el("div","tg2",x.r+" · "+x.k),el("div","tg2","ещё "+Math.max(1,Math.round((x.e-Date.now())/36e5))+" ч"));
+const row=el("div","row"),w=el("a","btn","Написать");w.href="https://t.me/"+x.u;w.target="_blank";w.rel="noopener";
+const rp=el("button","btn alt","Пожаловаться");rp.type="button";let ask=false;
+rp.onclick=async()=>{if(!ask){ask=true;rp.textContent="Нажми ещё раз";return}rp.disabled=true;try{await fetch(BOT_URL+"/lfg",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"report",id:x.id})});rp.textContent="Жалоба отправлена"}catch{rp.textContent="Нет связи";rp.disabled=false}};
+row.append(w,rp);c.append(row);$("board").append(c)})}
+async function loadBoard(){try{const r=await fetch(BOT_URL+"/lfg",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"list"})});boardData=r.ok?await r.json():[];drawBoard()}catch{}}
+$("brole").onchange=drawBoard;loadBoard();
+function drawEvents(list){const today=new Date().toISOString().slice(0,10),up=list.filter(e=>(e.e||e.d)>=today).sort((a,b)=>a.d<b.d?-1:1);$("evlist").replaceChildren();$("evnote").hidden=!!up.length;
+up.forEach(e=>{const c=el("article","panel ev"),t=el("time","",rus(e.d)+(e.e&&e.e!=e.d?" – "+rus(e.e):""));t.dateTime=e.d;c.append(t,el("h3","",e.t));if(e.x)c.append(el("p","tg2",e.x));
+if(e.u){const l=el("a","",e.l?"Источник: "+e.l:"Источник");l.href=e.u;l.target="_blank";l.rel="noopener";c.append(l)}$("evlist").append(c)})}
+let heroes=[],hcls="";
+function drawHeroes(){const q=$("hq").value.trim().toLowerCase(),l=heroes.filter(h=>(!hcls||h.c==hcls)&&(!q||h.n.toLowerCase().includes(q)));$("hlist").replaceChildren();
+$("hnote").hidden=!!l.length;if(heroes.length)$("hnote").textContent="Героев по запросу не найдено.";
+l.forEach(h=>{const c=el("article","panel");c.append(el("h3","",h.n),el("div","tg2",h.c));if(h.t)c.append(el("p","",h.t));$("hlist").append(c)})}
+function initHeroes(list){heroes=list.slice().sort((a,b)=>a.n.localeCompare(b.n));$("hf").replaceChildren();["Все",...new Set(heroes.map(h=>h.c))].forEach((c,i)=>{const b=el("button","",c);b.type="button";b.setAttribute("aria-pressed",!i);b.onclick=()=>{hcls=i?c:"";[...$("hf").children].forEach(x=>x.setAttribute("aria-pressed",x==b));drawHeroes()};$("hf").append(b)});drawHeroes()}
+$("hq").oninput=drawHeroes;
 fetch("top.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>drawTop(t.split("\n").map(l=>l.match(/^\s*(.+?)\s+[-–—]\s+(\d+)\s*$/)).filter(Boolean).map(m=>[m[1],+m[2]]))).catch(()=>{})
 .finally(()=>fetch(BOT_URL+"/pub",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(r=>r.ok?r.json():{}).then(p=>{
-if(p.top?.length)drawTop(p.top.map(x=>[x.n,x.p]));if(p.news?.length)drawNews(p.news);if(p.balance?.t)drawBalance(p.balance)}).catch(()=>{}));
+if(p.top?.length)drawTop(p.top.map(x=>[x.n,x.p]));if(p.news?.length)drawNews(p.news);if(p.balance?.t)drawBalance(p.balance);if(p.events?.length)drawEvents(p.events);if(p.heroes?.length)initHeroes(p.heroes)}).catch(()=>{}));
 $("send").onclick=async()=>{const say=t=>$("st").textContent=t;
 const nick=$("nick").value.trim(),gid=cleanId();
 if(!nick||nick.length>30||/(https?:|t\.me|www\.|@)/i.test(nick))return say("Впиши ник: до 30 знаков, без ссылок и @.");
@@ -196,18 +225,21 @@ if(tgu()&&!/^[A-Za-z0-9_]{4,32}$/.test(tgu()))return say("Проверь Telegra
 const cf=window.turnstile&&wid!==null?turnstile.getResponse(wid):"";
 if(!cf)return say("Проверка ещё идёт. Подожди секунду и нажми снова. Если проверка не появилась, обнови страницу.");
 $("send").disabled=true;say("Отправляю анкету...");
-try{const r=await fetch(BOT_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nick,gid,role,rank,tg:tgu(),cf,token})});
-if(r.ok){say("Анкета отправлена. ");const a=document.createElement("a");a.href=TELEGRAM;a.textContent="Открыть группу";$("st").append(a);location.href=TELEGRAM}
-else say(r.status==429?"Слишком много отправок. Попробуй позже.":r.status==403?"Проверка не пройдена. Обнови страницу и попробуй снова.":`Не удалось отправить (код ${r.status}). Скопируй анкету и вставь в группу.`)}
+try{const r=await fetch(BOT_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nick,gid,role,rank,tg:tgu(),cf,token,board:$("onboard").checked})});
+if(r.ok){say("Анкета отправлена. ");const a=document.createElement("a");a.href=TELEGRAM;a.textContent="Открыть группу";$("st").append(a);if(!INAPP)location.href=TELEGRAM;else loadBoard()}
+else say(r.status==400&&$("onboard").checked?"Чтобы показать анкету на сайте, войди через Telegram и убедись, что у тебя есть @username.":r.status==429?"Слишком много отправок. Попробуй позже.":r.status==403?"Проверка не пройдена. Обнови страницу и попробуй снова.":`Не удалось отправить (код ${r.status}). Скопируй анкету и вставь в группу.`)}
 catch(x){say(`Нет связи с сервером (${x.name}). Скопируй анкету и вставь в группу.`)}
 if(window.turnstile&&wid!==null)turnstile.reset(wid);
 $("send").disabled=false;$("st").scrollIntoView({block:"center"})};
+// Mini App: если сайт открыт внутри Telegram, входим автоматически
+{const sc=document.createElement("script");sc.src="https://telegram.org/js/telegram-web-app.js";sc.async=true;sc.onload=async()=>{const w=window.Telegram?.WebApp;if(!w?.initData)return;w.ready();w.expand();$("login").hidden=true;
+try{const r=await fetch(BOT_URL+"/miniapp",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:w.initData})});if(r.ok){const j=await r.json();setSession(j.s,j.un);loadProfile().catch(()=>{})}}catch{}};document.head.append(sc)}
 // проверка «я не робот»
 let wid=null;
 window.onTurnstile=()=>{try{wid=turnstile.render("#cf",{sitekey:"0x4AAAAAAGie--Zia1FWT-fm",theme:"dark",language:"ru"})}catch{}};
 {const sc=document.createElement("script");sc.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstile";sc.async=true;document.head.append(sc)}
 // вход и профиль
-let token="",delAsk=false,un="";
+const INAPP=!!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData);let token="",delAsk=false,un="";
 const psay=t=>$("pst").textContent=t;
 const api=body=>fetch(BOT_URL+"/profile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token,...body})});
 function press(box,v){[...$(box).children].find(b=>b.textContent==v)?.click()}
@@ -219,7 +251,7 @@ try{localStorage.setItem("tglogin",JSON.stringify({state,verifier}))}catch{retur
 const challenge=b64u(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
 location.href="https://oauth.telegram.org/auth?"+new URLSearchParams({client_id:"9262227841",redirect_uri:REDIRECT,response_type:"code",scope:"openid profile",state,code_challenge:challenge,code_challenge_method:"S256"})};
 function setSession(t,u){token=t;un=u||"";try{t?localStorage.setItem("los_session",JSON.stringify({t,u:un})):localStorage.removeItem("los_session")}catch{}
-$("login").hidden=!!t;$("me").hidden=!t;$("tgu").disabled=!!t;if(t)$("tgu").value=un?"@"+un:"";$("tgu").placeholder=t?"берётся из входа Telegram":"@username";msg()}
+$("login").hidden=!!t||INAPP;$("me").hidden=!t;$("onboard").disabled=!(t&&un);if(!(t&&un))$("onboard").checked=false;$("boardhint").textContent=t&&!un?"В твоём Telegram нет @username.":"";$("tgu").disabled=!!t;if(t)$("tgu").value=un?"@"+un:"";$("tgu").placeholder=t?"берётся из входа Telegram":"@username";msg()}
 async function loadProfile(){const r=await api({action:"get"});if(r.status==401){setSession("","");return psay("Вход устарел. Войди через Telegram ещё раз.")}if(!r.ok)return psay(`Не получилось загрузить профиль (код ${r.status}).`);
 const p=await r.json();$("login").hidden=true;$("me").hidden=false;card("p",p||{});$("hello").textContent="Привет, "+(p?.nick||"игрок")+"!";
 if(p){$("nick").value=p.nick;$("gid").value=p.gid;press("roles",p.role);press("ranks",p.rank);msg();psay("Анкета заполнена из профиля.")}else psay("Профиля пока нет.")}
@@ -238,6 +270,7 @@ $("del").onclick=async()=>{if(!delAsk){delAsk=true;return psay("Нажми «У�
 try{const r=await api({action:"delete"});if(r.ok)card("p",{});psay(r.ok?"Профиль удалён.":`Ошибка (код ${r.status}).`)}catch{psay("Нет связи с сервером.")}};
 try{const sv=JSON.parse(localStorage.getItem("los_session")||"null");if(sv?.t&&!new URLSearchParams(location.search).has("code")){setSession(sv.t,sv.u);loadProfile().catch(()=>{})}}catch{}
 $("out").onclick=()=>{setSession("","");card("p",{});psay("Ты вышел на этом устройстве.")};
+$("unboard").onclick=async()=>{try{const r=await api({action:"lfgdel"});psay(r.ok?"Анкета убрана с доски.":"Не получилось, попробуй ещё раз.");loadBoard()}catch{psay("Нет связи с сервером.")}};
 $("outall").onclick=async()=>{try{const r=await api({action:"revoke"});setSession("","");card("p",{});psay(r.ok?"Ты вышел на всех устройствах.":"Не получилось, попробуй ещё раз.")}catch{psay("Нет связи с сервером.")}};
 // фильтры, меню, подсветка раздела
 document.querySelectorAll(".filters").forEach(f=>{
