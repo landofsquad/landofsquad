@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Конфиденциальность Land of Squad</title>
+<style>
+:root{color-scheme:dark;--bg:#090B19;--card:#191E38;--gold:#D9B66D;--blue:#55CFFF;--fg:#F5F2FF;--mute:#A5A8C0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:0 max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+.w{max-width:720px;margin:0 auto}h1{font:700 2rem Georgia,serif;color:var(--gold);margin:28px 0 6px}h2{font-size:1.2rem;color:var(--gold);margin:26px 0 6px}
+p,li{color:#d8d9ea}a{color:var(--blue)}.m{color:var(--mute)}
+</style></head><body><div class="w">
+<h1>Конфиденциальность</h1>
+<p class="m">Обновлено 6 декабря 2026. Land of Squad: неофициальный фан-проект игроков Mobile Legends: Bang Bang.</p>
+<h2>Какие данные мы получаем</h2>
+<ul><li><b>Анкета.</b> Ник, игровой ID, роль, ранг и @username. Бот публикует её в Telegram-группе, где её видят участники группы. Решаешь ты: если не отправляешь анкету, ничего не публикуется.</li>
+<li><b>Профиль.</b> Только если ты нажал «Сохранить профиль»: номер аккаунта Telegram, ник, игровой ID, роль, ранг и @username из входа Telegram.</li>
+<li><b>Доска «Ищу команду».</b> Если ты сам поставил галочку при отправке анкеты, на сайте на 48 часов будут видны ник, роль, ранг и @username (игровой ID не показывается). Анкету можно убрать в профиле в любой момент, на неё можно пожаловаться.</li>
+<li><b>Вход.</b> Через Telegram мы получаем имя, @username и номер аккаунта. Пароль и телефон мы не просим и не храним.</li>
+<li><b>Сессия.</b> Чтобы не входить каждый раз, в твоём браузере хранится ключ входа на 30 дней. Кнопки «Выйти» и «Выйти везде» его отзывают.</li>
+<li><b>Защита от спама.</b> Проверка «я не робот» от Cloudflare Turnstile. Для защиты бот временно считает количество отправок с одного адреса.</li></ul>
+<h2>Где хранятся данные</h2>
+<p>В сервисе Cloudflare (база Workers KV). Раз в сутки делается резервная копия, она хранится 8 дней и затем удаляется. Доступ к данным есть только у администратора сайта.</p>
+<h2>Зачем</h2>
+<p>Чтобы публиковать твою анкету, заполнять её автоматически и защищать сайт от спама. Данные не продаются и не передаются рекламным сетям. Сайт не использует аналитику и рекламные трекеры.</p>
+<h2>Твои права</h2>
+<ul><li><b>Скачать данные:</b> раздел «Профиль», кнопка «Скачать мои данные».</li>
+<li><b>Удалить данные:</b> кнопка «Удалить профиль» стирает запись сразу. Из резервных копий она исчезает за 8 дней.</li>
+<li><b>Убрать анкету из группы:</b> напиши администратору в <a href="https://t.me/landofsquad">Telegram-группе</a>.</li></ul>
+<h2>Вопросы</h2>
+<p>Пиши в <a href="https://t.me/landofsquad">Telegram-группу Land of Squad</a>.</p>
+<p><a href="./">Вернуться на сайт</a></p>
+</div>
+<select id="lang" aria-label="Язык" style="position:fixed;top:12px;right:12px;min-height:40px;border-radius:10px;border:1px solid #3a416b;background:#191E38;color:#F5F2FF;padding:4px 8px"><option value="ru">Русский</option><option value="en">English</option><option value="kk">Қазақша</option></select>
+<script src="i18n.js"></script>
+<script>
+let lang="";try{lang=localStorage.getItem("los_lang")||""}catch{}
+if(!["ru","en","kk"].includes(lang)){const n=(navigator.language||"").toLowerCase();lang=n.startsWith("kk")?"kk":n.startsWith("en")?"en":"ru"}
+const D=window.LOS_I18N||{},nodes=[];const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.nodeValue.trim()&&!n.parentElement.closest("script,style"))nodes.push([n,n.nodeValue])}
+const h1=document.querySelector("h1");
+function apply(){document.documentElement.lang=lang;nodes.forEach(([n,o])=>{const t=o.trim();n.nodeValue=lang=="ru"?o:o.replace(t,()=>D[lang]?.[t]??t)});document.getElementById("lang").value=lang;document.title=lang=="ru"?"Конфиденциальность Land of Squad":(D[lang]?.["Конфиденциальность"]||"")+" Land of Squad"}
+document.getElementById("lang").onchange=e=>{lang=e.target.value;try{localStorage.setItem("los_lang",lang)}catch{}apply()};apply();
+</script></body></html>
