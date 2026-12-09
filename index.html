@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://telegram.org; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://landofsquad-bot.landofsquad.workers.dev https://challenges.cloudflare.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://telegram.org; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://landofsquad-bot.landofsquad.workers.dev https://challenges.cloudflare.com; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>/* защита от встраивания чужой страницей (clickjacking): разрешаем только Telegram */
+try{if(top!==self){const ok=["https://web.telegram.org","https://webk.telegram.org","https://webz.telegram.org","https://telegram.org"],ao=location.ancestorOrigins;let tg=/tgWebApp/.test(location.hash);try{tg=tg||!!sessionStorage.getItem("__telegram__initParams")}catch{}
+if(!(ao&&ao.length?[...ao].every(o=>ok.includes(o)):tg)){window.stop();document.documentElement.innerHTML="<body style='background:#090B19;color:#F5F2FF;font:16px sans-serif;padding:24px'>Land of Squad нельзя открыть внутри чужой страницы. Открой сайт по прямой ссылке.</body>"}}}catch{window.stop()}</script>
 <meta name="theme-color" content="#090B19">
 <title>Land of Squad</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -246,7 +250,8 @@ catch(x){say(T("Нет связи с сервером ({0}). Скопируй а
 if(window.turnstile&&wid!==null)turnstile.reset(wid);
 $("send").disabled=false;$("st").scrollIntoView({block:"center"})};
 // Mini App: если сайт открыт внутри Telegram, входим автоматически
-{const sc=document.createElement("script");sc.src="https://telegram.org/js/telegram-web-app.js";sc.async=true;sc.onload=async()=>{const w=window.Telegram?.WebApp;if(!w?.initData)return;w.ready();w.expand();$("login").hidden=true;
+let inTg=!!window.TelegramWebviewProxy||/tgWebApp/.test(location.hash);try{inTg=inTg||!!sessionStorage.getItem("__telegram__initParams")}catch{}
+if(inTg){const sc=document.createElement("script");sc.src="https://telegram.org/js/telegram-web-app.js";sc.async=true;sc.onload=async()=>{const w=window.Telegram?.WebApp;if(!w?.initData)return;w.ready();w.expand();$("login").hidden=true;
 try{const r=await fetch(BOT_URL+"/miniapp",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:w.initData})});if(r.ok){const j=await r.json();setSession(j.s,j.un);loadProfile().catch(()=>{})}}catch{}};document.head.append(sc)}
 // проверка «я не робот»
 let wid=null;
